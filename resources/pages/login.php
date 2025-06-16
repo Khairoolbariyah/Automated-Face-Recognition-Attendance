@@ -28,6 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
         $stmt = $pdo->prepare("SELECT * FROM tbladmin WHERE emailAddress = :email");
     } elseif ($userType == "lecture") {
         $stmt = $pdo->prepare("SELECT * FROM tbllecture WHERE emailAddress = :email");
+    } elseif ($userType == "student") {
+        $stmt = $pdo->prepare("SELECT * FROM tblstudent WHERE emailAddress = :email");
     }
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
@@ -42,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             'role' => $userType,
         ];
 
-        header('Location: home');
+        header("Location: index.php?request_site=dashboard");
         exit();
     } else {
         $errors['login'] = 'Invalid email or password';
@@ -81,6 +83,7 @@ function display_error($error, $is_main = false)
 <body>
 
     <div class="container" id="signIn">
+        <h2 class="system-title"> SMART ATTENDANCE SYSTEM</h2>
         <h1 class="form-title">Sign In</h1>
         <?php
         display_error('login', true);
@@ -93,6 +96,7 @@ function display_error($error, $is_main = false)
                     <option value="">Select User</option>
                     <option value="lecture">Lecture</option>
                     <option value="administrator">Admin</option>
+                    <option value="student">Student</option>
                 </select>
             </div>
             <div class="input-group">
@@ -111,18 +115,16 @@ function display_error($error, $is_main = false)
                 ?>
             </div>
             <p class="recover">
-                <a href="#">Recover Password</a>
+                <a href="index.php?request_site=auth/forgot_password">Forgot Password?</a>
             </p>
-            <input type="submit" class="btn" value="Sign In" name="login">
-        </form>
-        <p class="or">
-            ----------or--------
-        </p>
-        <div class="icons">
-            <i class="fab fa-google"></i>
-            <i class="fab fa-facebook"></i>
-        </div>
 
+            <input type="submit" class="btn" value="Sign In" name="login">
+        
+        <p class="signup-link">
+            Don’t have an account?
+            <a href="index.php?request_site=signup_select">Sign up</a>
+        </p>
+    </form>
     </div>
     <script src="resources/assets/javascript/script.js"></script>
 </body>
