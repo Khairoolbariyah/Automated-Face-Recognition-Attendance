@@ -2,7 +2,6 @@
 
 //handle user login logics 
 
-session_start();
 
 $errors = [];
 
