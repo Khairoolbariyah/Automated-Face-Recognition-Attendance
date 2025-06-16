@@ -198,3 +198,49 @@ text-decoration-color:blue;
     box-shadow:unset;
 }
 }
+.signup-link {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.signup-link a {
+    color: rgb(125, 125, 235);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.signup-link a:hover {
+    text-decoration: underline;
+    color: blue;
+}
+
+.system-title {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 800;
+    color: rgb(125,125,235);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.recover {
+    text-align: center;
+    width: 100%;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #333;
+}
+
+.recover a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.recover a:hover {
+    text-decoration: underline;
+}
+
+
+
+
