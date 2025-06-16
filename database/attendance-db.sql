@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 26, 2024 at 05:23 PM
+-- Generation Time: Jun 16, 2025 at 08:35 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -32,15 +32,16 @@ CREATE TABLE `tbladmin` (
   `firstName` varchar(50) NOT NULL,
   `lastName` varchar(50) NOT NULL,
   `emailAddress` varchar(50) NOT NULL,
-  `password` varchar(250) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `password` varchar(250) NOT NULL,
+  `lastLogin` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `tbladmin`
 --
 
-INSERT INTO `tbladmin` (`Id`, `firstName`, `lastName`, `emailAddress`, `password`) VALUES
-(1, 'Admin', '', 'admin@gmail.com', '$2y$10$FIBqWvTOXRMoQOAB2FBz3uUbaCwRYTM1zQreFI6i/7v6Qi8y9R1i6');
+INSERT INTO `tbladmin` (`Id`, `firstName`, `lastName`, `emailAddress`, `password`, `lastLogin`) VALUES
+(1, 'Admin', 'System', 'admin@gmail.com', '$2y$10$FIBqWvTOXRMoQOAB2FBz3uUbaCwRYTM1zQreFI6i/7v6Qi8y9R1i6', NULL);
 
 -- --------------------------------------------------------
 
@@ -54,8 +55,18 @@ CREATE TABLE `tblattendance` (
   `course` varchar(100) NOT NULL,
   `attendanceStatus` varchar(100) NOT NULL,
   `dateMarked` date NOT NULL,
-  `unit` varchar(100) NOT NULL
+  `unit` varchar(100) NOT NULL,
+  `scheduleId` int(10) DEFAULT NULL,
+  `markedBy` int(10) DEFAULT NULL,
+  `timestamp` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `tblattendance`
+--
+
+INSERT INTO `tblattendance` (`attendanceID`, `studentRegistrationNumber`, `course`, `attendanceStatus`, `dateMarked`, `unit`, `scheduleId`, `markedBy`, `timestamp`) VALUES
+(1, 'BCT/2021/001', 'BCT', 'Present', '2024-11-26', 'BCT 2411', 1, 15, '2025-06-16 05:03:31');
 
 -- --------------------------------------------------------
 
@@ -68,15 +79,16 @@ CREATE TABLE `tblcourse` (
   `name` varchar(50) NOT NULL,
   `facultyID` int(50) NOT NULL,
   `dateCreated` date NOT NULL,
-  `courseCode` varchar(50) NOT NULL
+  `courseCode` varchar(50) NOT NULL,
+  `durationYears` int(2) DEFAULT 3
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `tblcourse`
 --
 
-INSERT INTO `tblcourse` (`Id`, `name`, `facultyID`, `dateCreated`, `courseCode`) VALUES
-(10, 'Computer Technology', 8, '2024-04-07', 'BCT');
+INSERT INTO `tblcourse` (`Id`, `name`, `facultyID`, `dateCreated`, `courseCode`, `durationYears`) VALUES
+(10, 'Computer Technology', 8, '2024-04-07', 'BCT', 3);
 
 -- --------------------------------------------------------
 
@@ -88,15 +100,17 @@ CREATE TABLE `tblfaculty` (
   `Id` int(10) NOT NULL,
   `facultyName` varchar(255) NOT NULL,
   `facultyCode` varchar(50) NOT NULL,
-  `dateRegistered` date NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `dateRegistered` date NOT NULL,
+  `deanName` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `tblfaculty`
 --
 
-INSERT INTO `tblfaculty` (`Id`, `facultyName`, `facultyCode`, `dateRegistered`) VALUES
-(8, 'Computing and Information Technology', 'CIT', '2024-04-07');
+INSERT INTO `tblfaculty` (`Id`, `facultyName`, `facultyCode`, `dateRegistered`, `deanName`) VALUES
+(8, 'Computing and Information Technology', 'CIT', '2024-04-07', NULL),
+(9, 'Fkten', '3002', '2025-06-16', NULL);
 
 -- --------------------------------------------------------
 
@@ -112,15 +126,39 @@ CREATE TABLE `tbllecture` (
   `password` varchar(255) NOT NULL,
   `phoneNo` varchar(50) NOT NULL,
   `facultyCode` varchar(50) NOT NULL,
-  `dateCreated` varchar(50) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `dateCreated` varchar(50) NOT NULL,
+  `isActive` tinyint(1) DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `tbllecture`
 --
 
-INSERT INTO `tbllecture` (`Id`, `firstName`, `lastName`, `emailAddress`, `password`, `phoneNo`, `facultyCode`, `dateCreated`) VALUES
-(15, 'mark', 'lila', 'mark@gmail.com', '$2y$10$/st06w2mh/4adxGE9yCxROHkqHp6SzRARGhfCIg95zC3cxqbmkpaW', '07123456789', 'CIT', '2024-04-07');
+INSERT INTO `tbllecture` (`Id`, `firstName`, `lastName`, `emailAddress`, `password`, `phoneNo`, `facultyCode`, `dateCreated`, `isActive`) VALUES
+(15, 'mark', 'lila', 'mark@gmail.com', '$2y$10$/st06w2mh/4adxGE9yCxROHkqHp6SzRARGhfCIg95zC3cxqbmkpaW', '07123456789', 'CIT', '2024-04-07', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `tblschedule`
+--
+
+CREATE TABLE `tblschedule` (
+  `Id` int(10) NOT NULL,
+  `unitCode` varchar(50) NOT NULL,
+  `venueId` int(10) NOT NULL,
+  `dayOfWeek` varchar(10) NOT NULL,
+  `startTime` time NOT NULL,
+  `endTime` time NOT NULL,
+  `lecturerId` int(10) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `tblschedule`
+--
+
+INSERT INTO `tblschedule` (`Id`, `unitCode`, `venueId`, `dayOfWeek`, `startTime`, `endTime`, `lecturerId`) VALUES
+(1, 'BCT 2411', 15, 'Monday', '09:00:00', '11:00:00', 15);
 
 -- --------------------------------------------------------
 
@@ -137,8 +175,16 @@ CREATE TABLE `tblstudents` (
   `faculty` varchar(10) NOT NULL,
   `courseCode` varchar(20) NOT NULL,
   `studentImage` varchar(300) NOT NULL,
-  `dateRegistered` varchar(50) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  `dateRegistered` varchar(50) NOT NULL,
+  `isActive` tinyint(1) DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `tblstudents`
+--
+
+INSERT INTO `tblstudents` (`Id`, `firstName`, `lastName`, `registrationNumber`, `email`, `faculty`, `courseCode`, `studentImage`, `dateRegistered`, `isActive`) VALUES
+(1, 'John', 'Doe', 'BCT/2021/001', 'john.doe@school.edu', 'CIT', 'BCT', 'student1.jpg', '2024-01-15', 1);
 
 -- --------------------------------------------------------
 
@@ -150,7 +196,9 @@ CREATE TABLE `tblunit` (
   `Id` int(10) NOT NULL,
   `name` varchar(50) NOT NULL,
   `unitCode` varchar(50) NOT NULL,
-  `courseID` varchar(50) NOT NULL,
+  `courseID` int(10) NOT NULL,
+  `lecturerID` int(10) DEFAULT NULL,
+  `semester` int(1) DEFAULT NULL,
   `dateCreated` date NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -158,8 +206,8 @@ CREATE TABLE `tblunit` (
 -- Dumping data for table `tblunit`
 --
 
-INSERT INTO `tblunit` (`Id`, `name`, `unitCode`, `courseID`, `dateCreated`) VALUES
-(3, 'Project Implementation', 'BCT 2411', '8', '2024-04-07');
+INSERT INTO `tblunit` (`Id`, `name`, `unitCode`, `courseID`, `lecturerID`, `semester`, `dateCreated`) VALUES
+(3, 'Project Implementation', 'BCT 2411', 10, 15, NULL, '2024-04-07');
 
 -- --------------------------------------------------------
 
@@ -171,7 +219,7 @@ CREATE TABLE `tblvenue` (
   `Id` int(10) NOT NULL,
   `className` varchar(50) NOT NULL,
   `facultyCode` varchar(50) NOT NULL,
-  `currentStatus` varchar(50) NOT NULL,
+  `currentStatus` varchar(50) NOT NULL DEFAULT 'available',
   `capacity` int(10) NOT NULL,
   `classification` varchar(50) NOT NULL,
   `dateCreated` date NOT NULL
@@ -182,7 +230,7 @@ CREATE TABLE `tblvenue` (
 --
 
 INSERT INTO `tblvenue` (`Id`, `className`, `facultyCode`, `currentStatus`, `capacity`, `classification`, `dateCreated`) VALUES
-(15, 'b34', 'CIT', 'availlable', 45, 'laboratory', '2024-11-26');
+(15, 'b34', 'CIT', 'available', 45, 'laboratory', '2024-11-26');
 
 --
 -- Indexes for dumped tables
@@ -192,49 +240,77 @@ INSERT INTO `tblvenue` (`Id`, `className`, `facultyCode`, `currentStatus`, `capa
 -- Indexes for table `tbladmin`
 --
 ALTER TABLE `tbladmin`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD UNIQUE KEY `emailAddress` (`emailAddress`);
 
 --
 -- Indexes for table `tblattendance`
 --
 ALTER TABLE `tblattendance`
-  ADD PRIMARY KEY (`attendanceID`);
+  ADD PRIMARY KEY (`attendanceID`),
+  ADD KEY `studentRegistrationNumber` (`studentRegistrationNumber`),
+  ADD KEY `course` (`course`),
+  ADD KEY `unit` (`unit`),
+  ADD KEY `scheduleId` (`scheduleId`),
+  ADD KEY `markedBy` (`markedBy`);
 
 --
 -- Indexes for table `tblcourse`
 --
 ALTER TABLE `tblcourse`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD UNIQUE KEY `courseCode` (`courseCode`),
+  ADD KEY `facultyID` (`facultyID`);
 
 --
 -- Indexes for table `tblfaculty`
 --
 ALTER TABLE `tblfaculty`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD UNIQUE KEY `facultyCode` (`facultyCode`);
 
 --
 -- Indexes for table `tbllecture`
 --
 ALTER TABLE `tbllecture`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD UNIQUE KEY `emailAddress` (`emailAddress`),
+  ADD KEY `facultyCode` (`facultyCode`);
+
+--
+-- Indexes for table `tblschedule`
+--
+ALTER TABLE `tblschedule`
+  ADD PRIMARY KEY (`Id`),
+  ADD KEY `unitCode` (`unitCode`),
+  ADD KEY `venueId` (`venueId`),
+  ADD KEY `lecturerId` (`lecturerId`);
 
 --
 -- Indexes for table `tblstudents`
 --
 ALTER TABLE `tblstudents`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD UNIQUE KEY `registrationNumber` (`registrationNumber`),
+  ADD UNIQUE KEY `email` (`email`),
+  ADD KEY `faculty` (`faculty`),
+  ADD KEY `courseCode` (`courseCode`);
 
 --
 -- Indexes for table `tblunit`
 --
 ALTER TABLE `tblunit`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD UNIQUE KEY `unitCode` (`unitCode`),
+  ADD KEY `courseID` (`courseID`),
+  ADD KEY `lecturerID` (`lecturerID`);
 
 --
 -- Indexes for table `tblvenue`
 --
 ALTER TABLE `tblvenue`
-  ADD PRIMARY KEY (`Id`);
+  ADD PRIMARY KEY (`Id`),
+  ADD KEY `facultyCode` (`facultyCode`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -250,43 +326,103 @@ ALTER TABLE `tbladmin`
 -- AUTO_INCREMENT for table `tblattendance`
 --
 ALTER TABLE `tblattendance`
-  MODIFY `attendanceID` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=511;
+  MODIFY `attendanceID` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `tblcourse`
 --
 ALTER TABLE `tblcourse`
-  MODIFY `Id` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `Id` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `tblfaculty`
 --
 ALTER TABLE `tblfaculty`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `tbllecture`
 --
 ALTER TABLE `tbllecture`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+--
+-- AUTO_INCREMENT for table `tblschedule`
+--
+ALTER TABLE `tblschedule`
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `tblstudents`
 --
 ALTER TABLE `tblstudents`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=129;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `tblunit`
 --
 ALTER TABLE `tblunit`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `tblvenue`
 --
 ALTER TABLE `tblvenue`
   MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `tblattendance`
+--
+ALTER TABLE `tblattendance`
+  ADD CONSTRAINT `tblattendance_ibfk_1` FOREIGN KEY (`studentRegistrationNumber`) REFERENCES `tblstudents` (`registrationNumber`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblattendance_ibfk_2` FOREIGN KEY (`course`) REFERENCES `tblcourse` (`courseCode`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblattendance_ibfk_3` FOREIGN KEY (`unit`) REFERENCES `tblunit` (`unitCode`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblattendance_ibfk_4` FOREIGN KEY (`scheduleId`) REFERENCES `tblschedule` (`Id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `tblattendance_ibfk_5` FOREIGN KEY (`markedBy`) REFERENCES `tbllecture` (`Id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `tblcourse`
+--
+ALTER TABLE `tblcourse`
+  ADD CONSTRAINT `tblcourse_ibfk_1` FOREIGN KEY (`facultyID`) REFERENCES `tblfaculty` (`Id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `tbllecture`
+--
+ALTER TABLE `tbllecture`
+  ADD CONSTRAINT `tbllecture_ibfk_1` FOREIGN KEY (`facultyCode`) REFERENCES `tblfaculty` (`facultyCode`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `tblschedule`
+--
+ALTER TABLE `tblschedule`
+  ADD CONSTRAINT `tblschedule_ibfk_1` FOREIGN KEY (`unitCode`) REFERENCES `tblunit` (`unitCode`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblschedule_ibfk_2` FOREIGN KEY (`venueId`) REFERENCES `tblvenue` (`Id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblschedule_ibfk_3` FOREIGN KEY (`lecturerId`) REFERENCES `tbllecture` (`Id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `tblstudents`
+--
+ALTER TABLE `tblstudents`
+  ADD CONSTRAINT `tblstudents_ibfk_1` FOREIGN KEY (`faculty`) REFERENCES `tblfaculty` (`facultyCode`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblstudents_ibfk_2` FOREIGN KEY (`courseCode`) REFERENCES `tblcourse` (`courseCode`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `tblunit`
+--
+ALTER TABLE `tblunit`
+  ADD CONSTRAINT `tblunit_ibfk_1` FOREIGN KEY (`courseID`) REFERENCES `tblcourse` (`Id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tblunit_ibfk_2` FOREIGN KEY (`lecturerID`) REFERENCES `tbllecture` (`Id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `tblvenue`
+--
+ALTER TABLE `tblvenue`
+  ADD CONSTRAINT `tblvenue_ibfk_1` FOREIGN KEY (`facultyCode`) REFERENCES `tblfaculty` (`facultyCode`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
