@@ -2,7 +2,7 @@
 
 //handle user login logics 
 
-
+session_start();
 
 $errors = [];
 
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             'role' => $userType,
         ];
 
-        header("Location: index.php?request_site=dashboard");
+        header("Location: index.php?request_site=home");
         exit();
     } else {
         $errors['login'] = 'Invalid email or password';
