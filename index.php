@@ -17,14 +17,23 @@ if ($request_site === "logout") {
 
 $logged_in = user();
 
+<<<<<<< HEAD
 // Allow public pages even when not logged in
 $public_pages = ['login', 'signup_select', 'auth/forgot_password', 'auth/reset_password', 'student_signup', 'lecturer_signup'];
+=======
+$public_pages = ['login', 'signup_select', 'student_signup', 'lecturer_signup', 'auth/forgot_password', 'auth/reset_password'];
+>>>>>>> cebfb550975c676a79b9f7b304dc054003f9ff29
 
 if (!$logged_in && !in_array($request_site, $public_pages)) {
     $request_site = "login";
 }
 
 
+<<<<<<< HEAD
+=======
+
+// Tentukan laluan fail
+>>>>>>> cebfb550975c676a79b9f7b304dc054003f9ff29
 $path = __DIR__ . "/resources/pages/";
 //path to pages 
 if ($logged_in) {
