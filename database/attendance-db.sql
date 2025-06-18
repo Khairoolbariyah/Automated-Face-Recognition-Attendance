@@ -167,7 +167,7 @@ INSERT INTO `tblschedule` (`Id`, `unitCode`, `venueId`, `dayOfWeek`, `startTime`
 
 -- --------------------------------------------------------
 
--- table forcourse- Registration vvv
+-- table forcourse- Registration
 CREATE TABLE tblcourseregistration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     session_name VARCHAR(50) NOT NULL,
