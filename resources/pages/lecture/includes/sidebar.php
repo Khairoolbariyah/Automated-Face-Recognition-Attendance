@@ -14,6 +14,12 @@
             </a>
         </li>
         <li>
+            <a href="courseRegistration">
+                <span class="icon icon-1"><i class="ri-user-line"></i></span>
+                <span class="sidebar--item">Course Registration</span>
+            </a>
+        </li>
+        <li>
             <a href="view-students">
                 <span class="icon icon-1"><i class="ri-user-line"></i></span>
                 <span class="sidebar--item">Students</span>
