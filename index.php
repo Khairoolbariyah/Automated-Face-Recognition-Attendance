@@ -26,7 +26,7 @@ if ($request_site === "logout") {
 // Check user session
 $logged_in = user();
 
-$public_pages = ['login', 'signup_select', 'auth/forgot_password', 'auth/reset_password'];
+$public_pages = ['login', 'signup_select', 'student_signup', 'lecturer_signup', 'auth/forgot_password', 'auth/reset_password'];
 
 if (!$logged_in && !in_array($request_site, $public_pages)) {
     $request_site = "login";
