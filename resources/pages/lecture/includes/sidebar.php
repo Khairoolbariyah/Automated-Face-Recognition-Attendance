@@ -32,12 +32,6 @@
             </a>
         </li>
         <li>
-            <a href="course-registration">
-                <span class="icon icon-1"><i class="ri-database-2-line"></i></span>
-                <span class="sidebar--item">Course Registration</span>
-            </a>
-        </li>
-        <li>
         <a href="index.php?request_site=view_schedule">
                 <span class="icon icon-1"><i class="ri-calendar-line"></i></span>
                 <span class="sidebar--item">View Schedule</span>
