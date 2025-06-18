@@ -167,7 +167,7 @@ $activePage = $_GET['page'] ?? 'dashboard';
     </div>
 
     <script>
-        // You can add JavaScript functionality here
+        // You can add JavaScript functionality here apa apa
         document.addEventListener('DOMContentLoaded', function() {
             // Example: Add active class to current nav item
             const currentPath = window.location.search || '?page=dashboard';
@@ -182,3 +182,5 @@ $activePage = $_GET['page'] ?? 'dashboard';
     </script>
 </body>
 </html>
+
+
