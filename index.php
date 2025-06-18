@@ -1,4 +1,5 @@
 <?php
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -25,7 +26,8 @@ if ($request_site === "logout") {
 
 // Check user session
 $logged_in = user();
-if (!$logged_in) {
+$public_pages = ['login', 'signup_select', 'auth/forgot_password', 'auth/reset_password', 'student_signup', 'lecturer_signup'];
+if (!$logged_in && !in_array($request_site, $public_pages)) {
     $request_site = "login";
 }
 
