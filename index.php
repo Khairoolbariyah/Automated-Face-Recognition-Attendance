@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['request_site'])) {
     $_SESSION['last_request_site'] = $_GET['request_site'];
 }
 
-// Guna balik request_site terakhir jika tak ada dalam GET
+// Guna balik request_site terakhir jika tak ada dalam GET B
 $request_site = isset($_GET['request_site']) 
     ? $_GET['request_site'] 
     : ($_SESSION['last_request_site'] ?? 'home');
