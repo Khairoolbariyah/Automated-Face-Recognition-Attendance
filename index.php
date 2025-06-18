@@ -3,15 +3,15 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once _DIR_ . "/database/database_connection.php";
-require_once _DIR_ . "/resources/lib/php_functions.php";
+require_once __DIR__ . "/database/database_connection.php";
+require_once __DIR__ . "/resources/lib/php_functions.php";
 
 // Simpan laman semasa jika POST berlaku
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['request_site'])) {
     $_SESSION['last_request_site'] = $_GET['request_site'];
 }
 
-// Guna balik request_site terakhir jika tak ada dalam GET B
+// Guna balik request_site terakhir jika tak ada dalam GET
 $request_site = isset($_GET['request_site']) 
     ? $_GET['request_site'] 
     : ($_SESSION['last_request_site'] ?? 'home');
@@ -30,7 +30,7 @@ if (!$logged_in) {
 }
 
 // Tentukan laluan fail
-$path = _DIR_ . "/resources/pages/";
+$path = __DIR__ . "/resources/pages/";
 $page_path = $logged_in
     ? $path . "$logged_in->role/$request_site.php"
     : $path . "$request_site.php";
