@@ -40,18 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->bind_param("sssssssss", $matricNumber, $firstName, $lastName, $phoneNo, $email, $hashedPassword, $faculty, $course, $studentImage);
 
     if ($stmt->execute()) {
-    // ✅ Start session and store student login info
-    session_start();
-    $_SESSION['user'] = [
-        'id' => $conn->insert_id,       // ID of the new student
-        'email' => $email,
-        'name' => $firstName,
-        'role' => 'student'
-    ];
-
-    // ✅ Redirect to student dashboard
-    echo "<script>alert('Student registered successfully! Redirecting to dashboard...'); window.location.href = 'index.php?request_site=dashboard_content';</script>";
-    exit();
+        echo "<script>alert('Student registered successfully!'); window.location.href = 'index.php?request_site=login';</script>";
     } else {
         echo "<script>alert('Error: " . $stmt->error . "');</script>";
     }
