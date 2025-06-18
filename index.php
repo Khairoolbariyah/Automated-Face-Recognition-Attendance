@@ -25,9 +25,19 @@ if ($request_site === "logout") {
 
 // Check user session
 $logged_in = user();
-if (!$logged_in) {
+$public_pages = [
+    'login',
+    'signup_select',
+    'student_signup',
+    'lecturer_signup',
+    'auth/forgot_password',
+    'auth/reset_password'
+];
+
+if (!$logged_in && !in_array($request_site, $public_pages)) {
     $request_site = "login";
 }
+
 
 // Tentukan laluan fail
 $path = __DIR__ . "/resources/pages/";
