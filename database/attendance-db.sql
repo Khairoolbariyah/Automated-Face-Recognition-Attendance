@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 16, 2025 at 08:35 AM
+-- Generation Time: Jun 17, 2025 at 01:55 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -66,7 +66,7 @@ CREATE TABLE `tblattendance` (
 --
 
 INSERT INTO `tblattendance` (`attendanceID`, `studentRegistrationNumber`, `course`, `attendanceStatus`, `dateMarked`, `unit`, `scheduleId`, `markedBy`, `timestamp`) VALUES
-(1, 'BCT/2021/001', 'BCT', 'Present', '2024-11-26', 'BCT 2411', 1, 15, '2025-06-16 05:03:31');
+(1, 'BCT/2021/001', 'BCT', 'Present', '2024-11-26', 'BCT 2411', NULL, 15, '2025-06-16 05:03:31');
 
 -- --------------------------------------------------------
 
@@ -88,7 +88,8 @@ CREATE TABLE `tblcourse` (
 --
 
 INSERT INTO `tblcourse` (`Id`, `name`, `facultyID`, `dateCreated`, `courseCode`, `durationYears`) VALUES
-(10, 'Computer Technology', 8, '2024-04-07', 'BCT', 3);
+(10, 'Computer Technology', 8, '2024-04-07', 'BCT', 3),
+(11, 'komputer', 9, '2025-06-17', '66778899', 3);
 
 -- --------------------------------------------------------
 
@@ -135,7 +136,8 @@ CREATE TABLE `tbllecture` (
 --
 
 INSERT INTO `tbllecture` (`Id`, `firstName`, `lastName`, `emailAddress`, `password`, `phoneNo`, `facultyCode`, `dateCreated`, `isActive`) VALUES
-(15, 'mark', 'lila', 'mark@gmail.com', '$2y$10$/st06w2mh/4adxGE9yCxROHkqHp6SzRARGhfCIg95zC3cxqbmkpaW', '07123456789', 'CIT', '2024-04-07', 1);
+(15, 'mark', 'lila', 'mark@gmail.com', '$2y$10$/st06w2mh/4adxGE9yCxROHkqHp6SzRARGhfCIg95zC3cxqbmkpaW', '07123456789', 'CIT', '2024-04-07', 1),
+(16, 'kamal', 'musiala', 'jamal@gmail.com', '$2y$10$tsVzInZP/h4p/2htD58TP.0lqMSRjgdc7Wj.l5f.wBQrLgBe0ibE.', '11122345689', '3002', '2025-06-17', 1);
 
 -- --------------------------------------------------------
 
@@ -158,7 +160,10 @@ CREATE TABLE `tblschedule` (
 --
 
 INSERT INTO `tblschedule` (`Id`, `unitCode`, `venueId`, `dayOfWeek`, `startTime`, `endTime`, `lecturerId`) VALUES
-(1, 'BCT 2411', 15, 'Monday', '09:00:00', '11:00:00', 15);
+(23, 'BCT 2411', 15, 'Monday', '10:17:00', '12:17:00', 16),
+(24, 'BCT 2411', 15, 'Sunday', '09:35:00', '11:35:00', 15),
+(25, 'tr5611', 15, 'Friday', '08:45:00', '10:45:00', 16),
+(26, 'tr5611', 15, 'Thursday', '13:54:00', '16:54:00', 16);
 
 -- --------------------------------------------------------
 
@@ -207,7 +212,8 @@ CREATE TABLE `tblunit` (
 --
 
 INSERT INTO `tblunit` (`Id`, `name`, `unitCode`, `courseID`, `lecturerID`, `semester`, `dateCreated`) VALUES
-(3, 'Project Implementation', 'BCT 2411', 10, 15, NULL, '2024-04-07');
+(3, 'Project Implementation', 'BCT 2411', 10, 15, NULL, '2024-04-07'),
+(4, 'komputer', 'tr5611', 11, NULL, NULL, '2025-06-17');
 
 -- --------------------------------------------------------
 
@@ -332,7 +338,7 @@ ALTER TABLE `tblattendance`
 -- AUTO_INCREMENT for table `tblcourse`
 --
 ALTER TABLE `tblcourse`
-  MODIFY `Id` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `Id` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `tblfaculty`
@@ -344,13 +350,13 @@ ALTER TABLE `tblfaculty`
 -- AUTO_INCREMENT for table `tbllecture`
 --
 ALTER TABLE `tbllecture`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `tblschedule`
 --
 ALTER TABLE `tblschedule`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `tblstudents`
@@ -362,7 +368,7 @@ ALTER TABLE `tblstudents`
 -- AUTO_INCREMENT for table `tblunit`
 --
 ALTER TABLE `tblunit`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `tblvenue`
