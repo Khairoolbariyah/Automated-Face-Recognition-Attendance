@@ -31,6 +31,18 @@
                 <span class="sidebar--item">Download Attendance</span>
             </a>
         </li>
+        <li>
+            <a href="course-registration">
+                <span class="icon icon-1"><i class="ri-database-2-line"></i></span>
+                <span class="sidebar--item">Course Registration</span>
+            </a>
+        </li>
+        <li>
+        <a href="index.php?request_site=view_schedule">
+                <span class="icon icon-1"><i class="ri-calendar-line"></i></span>
+                <span class="sidebar--item">View Schedule</span>
+            </a>
+        </li>
 
     </ul>
     <ul class="sidebar--bottom-items">
@@ -48,7 +60,6 @@
         </li>
     </ul>
 </div>
-
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
