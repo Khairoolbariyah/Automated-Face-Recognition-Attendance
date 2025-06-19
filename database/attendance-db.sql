@@ -121,6 +121,7 @@ INSERT INTO `tblfaculty` (`Id`, `facultyName`, `facultyCode`, `dateRegistered`, 
 
 CREATE TABLE `tbllecture` (
   `Id` int(10) NOT NULL,
+  `lecturerId` varchar(20) NOT NULL,
   `firstName` varchar(255) NOT NULL,
   `lastName` varchar(255) NOT NULL,
   `emailAddress` varchar(255) NOT NULL,
@@ -135,9 +136,9 @@ CREATE TABLE `tbllecture` (
 -- Dumping data for table `tbllecture`
 --
 
-INSERT INTO `tbllecture` (`Id`, `firstName`, `lastName`, `emailAddress`, `password`, `phoneNo`, `facultyCode`, `dateCreated`, `isActive`) VALUES
-(15, 'mark', 'lila', 'mark@gmail.com', '$2y$10$/st06w2mh/4adxGE9yCxROHkqHp6SzRARGhfCIg95zC3cxqbmkpaW', '07123456789', 'CIT', '2024-04-07', 1),
-(16, 'kamal', 'musiala', 'jamal@gmail.com', '$2y$10$tsVzInZP/h4p/2htD58TP.0lqMSRjgdc7Wj.l5f.wBQrLgBe0ibE.', '11122345689', '3002', '2025-06-17', 1);
+INSERT INTO `tbllecture` (`Id`,`lecturerId`, `firstName`, `lastName`, `emailAddress`, `password`, `phoneNo`, `facultyCode`, `dateCreated`, `isActive`) VALUES
+(15, 'L7471', 'mark', 'lila', 'mark@gmail.com', '$2y$10$/st06w2mh/4adxGE9yCxROHkqHp6SzRARGhfCIg95zC3cxqbmkpaW', '07123456789', 'CIT', '2024-04-07', 1),
+(16, 'L9584', 'kamal', 'musiala', 'jamal@gmail.com', '$2y$10$tsVzInZP/h4p/2htD58TP.0lqMSRjgdc7Wj.l5f.wBQrLgBe0ibE.', '11122345689', '3002', '2025-06-17', 1);
 
 -- --------------------------------------------------------
 

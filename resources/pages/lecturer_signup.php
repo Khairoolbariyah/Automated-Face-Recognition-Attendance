@@ -2,42 +2,60 @@
 require_once __DIR__ . '/../../database/database_connection.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $staffId = $_POST['staffId'];
+    $lecturerId = $_POST['lecturerId'];
     $firstName = $_POST['firstName'];
     $lastName = $_POST['lastName'];
     $phoneNo = $_POST['phoneNo'];
     $email = $_POST['emailAddress'];
-    $faculty = $_POST['faculty'];
-    $course = $_POST['course'];
+    $faculty = $_POST['faculty']; // becomes 'facultyCode' in DB
     $password = $_POST['password'];
     $confirmPassword = $_POST['confirmPassword'];
+    $dateCreated = date('Y-m-d'); // add this because `dateCreated` is required in DB
 
-    // Check if email already exists
-    $check = $conn->prepare("SELECT * FROM tbllecture WHERE email = ?");
-    $check->bind_param("s", $email);
-    $check->execute();
-    $result = $check->get_result();
-
-    if ($result->num_rows > 0) {
-     echo "<script>alert('Email already registered. Please use a different email.');</script>";
-     exit();    
+    if (empty($lecturerId) || empty($firstName) || empty($email)) {
+        echo "<script>alert('Please fill in all required fields.');</script>";
+        exit();
     }
 
-    // Step 2: Hash the password securely
+    // Check if email already exists
+    $check = $pdo->prepare("SELECT * FROM tbllecture WHERE emailAddress = ?");
+    $check->execute([$email]);
+    $result = $check->fetch(PDO::FETCH_ASSOC);
+
+    if ($result) {
+        echo "<script>alert('Email already registered. Please use a different email.');</script>";
+        exit();
+    }
+
+    // Check if passwords match
     if ($password !== $confirmPassword) {
         echo "<script>alert('Passwords do not match.');</script>";
     } else {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-        // Insert into database
-        $stmt = $conn->prepare("INSERT INTO tbllecture (staffId, firstName, lastName, phoneNo, email, password, faculty, course) 
-                                VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssssssss", $staffId, $firstName, $lastName, $phoneNo, $email, $hashedPassword, $faculty, $course);
+        // ✅ Corrected column names to match your DB
+        $stmt = $pdo->prepare("
+            INSERT INTO tbllecture 
+            (lecturerId, firstName, lastName, phoneNo, emailAddress, password, facultyCode, dateCreated)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ");
 
-        if ($stmt->execute()) {
+        // ✅ Pass correct values in correct order
+        $success = $stmt->execute([
+            $lecturerId,
+            $firstName,
+            $lastName,
+            $phoneNo,
+            $email,
+            $hashedPassword,
+            $faculty,       // 'CIT' in dropdown
+            $dateCreated
+        ]);
+
+        if ($success) {
             echo "<script>alert('Lecturer registered successfully!'); window.location.href = 'index.php?request_site=login';</script>";
         } else {
-            echo "<script>alert('Error: " . $stmt->error . "');</script>";
+            echo "<script>alert('Error occurred during registration.');</script>";
         }
     }
 }
@@ -105,8 +123,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="POST" class="form-container">
             <div class="form-group">
-                <label for="staffId">Staff ID</label>
-                <input type="text" id="staffId" name="staffId" class="form-control" required>
+                <label for="lecturerId">Staff ID</label>
+                <input type="text" id="lecturerId" name="lecturerId" class="form-control" required>
             </div>
 
             <div class="form-group">
