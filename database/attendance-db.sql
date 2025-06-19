@@ -190,7 +190,9 @@ CREATE TABLE `tblstudents` (
   `firstName` varchar(255) NOT NULL,
   `lastName` varchar(255) NOT NULL,
   `registrationNumber` varchar(255) NOT NULL,
-  `email` varchar(50) NOT NULL,
+  `emailAddress` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `emailAddress` varchar(50) NOT NULL,
   `faculty` varchar(10) NOT NULL,
   `courseCode` varchar(20) NOT NULL,
   `studentImage` varchar(300) NOT NULL,
@@ -202,7 +204,7 @@ CREATE TABLE `tblstudents` (
 -- Dumping data for table `tblstudents`
 --
 
-INSERT INTO `tblstudents` (`Id`, `firstName`, `lastName`, `registrationNumber`, `email`, `faculty`, `courseCode`, `studentImage`, `dateRegistered`, `isActive`) VALUES
+INSERT INTO `tblstudents` (`Id`, `firstName`, `lastName`, `registrationNumber`, `emailAddress`, `faculty`, `courseCode`, `studentImage`, `dateRegistered`, `isActive`) VALUES
 (1, 'John', 'Doe', 'BCT/2021/001', 'john.doe@school.edu', 'CIT', 'BCT', 'student1.jpg', '2024-01-15', 1);
 
 -- --------------------------------------------------------
@@ -312,7 +314,7 @@ ALTER TABLE `tblschedule`
 ALTER TABLE `tblstudents`
   ADD PRIMARY KEY (`Id`),
   ADD UNIQUE KEY `registrationNumber` (`registrationNumber`),
-  ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `emailAddress` (`emailAddress`),
   ADD KEY `faculty` (`faculty`),
   ADD KEY `courseCode` (`courseCode`);
 

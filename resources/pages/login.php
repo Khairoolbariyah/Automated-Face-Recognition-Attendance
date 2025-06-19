@@ -28,9 +28,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     } elseif ($userType == "lecture") {
         $stmt = $pdo->prepare("SELECT * FROM tbllecture WHERE emailAddress = :email");
     } elseif ($userType == "student") {
-        $stmt = $pdo->prepare("SELECT * FROM tblstudent WHERE emailAddress = :email");
+        $stmt = $pdo->prepare("SELECT * FROM tblstudents WHERE emailAddress = :email");
     }
-    $stmt->execute(['email' => $email]);
+    $stmt->execute([':email' => $email]);
     $user = $stmt->fetch();
 
   
