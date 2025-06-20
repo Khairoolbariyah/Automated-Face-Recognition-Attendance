@@ -19,7 +19,7 @@ $courses = $pdo->query("SELECT Id, name FROM tblcourse ORDER BY name")->fetchAll
     </div>
   <?php endif; ?>
 
-  <form action="process_registration.php" method="post">
+  <form action="processreg.php" method="post">
     <label class="block mb-2 font-medium">Select Course</label>
     <select name="course_id" id="course_id" class="w-full border rounded px-3 py-2" required>
       <option value="">-- Select Course --</option>
@@ -42,7 +42,7 @@ document.getElementById('course_id').addEventListener('change', function() {
   container.classList.toggle('hidden', !courseId);
 
   if (courseId) {
-    fetch(`fetch_units.php?course_id=${courseId}`)
+    fetch(`fetch.php?course_id=${courseId}`)
       .then(res => res.json())
       .then(units => {
         container.innerHTML = units.map(u => `
