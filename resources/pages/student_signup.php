@@ -48,7 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($stmt->execute()) {
         // ✅ Save images
-        $targetDir = __DIR__ . "/../../labels/" . $matricNumber;
+        $matricNumber = $_POST['registrationNumber'];;
+        $targetDir = __DIR__ . "/../../resources/labels/" . $matricNumber;
         if (!is_dir($targetDir)) {
             mkdir($targetDir, 0777, true);
         }

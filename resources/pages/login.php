@@ -43,8 +43,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             'role' => $userType,
         ];
 
-        header('Location: home');
-        exit();
+       switch ($userType) {
+            case 'administrator':
+                header('Location: index.php?request_site=administrator/home');
+                break;
+            case 'lecture':
+                header('Location: index.php?request_site=lecture/home');
+                break;
+            case 'student':
+                header('Location: index.php?request_site=student/dashboard_content');
+                break;
+            }
+            exit();
+
     } else {
         $errors['login'] = 'Invalid email or password';
         $_SESSION['errors'] = $errors;
