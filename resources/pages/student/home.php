@@ -4,8 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Redirect if not a student
-if (!isset($_SESSION['user_id']) || !isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'student') {
-    header("Location: login");
+if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'student') {
+    header('Location: index.php');
     exit();
 }
 
