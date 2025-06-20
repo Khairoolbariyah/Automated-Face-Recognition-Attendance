@@ -261,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     setTimeout(captureNext, 500);
                 } else {
                     document.getElementById('cameraError').textContent = "";
-                    alert("5 images captured successfully!");
+                    alert("5 images already captured successfully!");
                 }
             }
 
