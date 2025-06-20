@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     } elseif ($userType == "student") {
         $stmt = $pdo->prepare("SELECT * FROM tblstudents WHERE emailAddress = :email");
     }
-    $stmt->execute(['email' => $email]);
+    $stmt->execute([':email' => $email]);
     $user = $stmt->fetch();
 
   
@@ -43,8 +43,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             'role' => $userType,
         ];
 
-        header('Location: home');
-        exit();
+       if ($user && password_verify($password, $user['password'])) {
+        $_SESSION['user'] = [
+            'id' => $user['Id'],
+            'email' => $user['emailAddress'],
+            'name' => $user['firstName'],
+            'role' => $userType,
+        ];
+
+        if ($userType === 'administrator') {
+            header('Location: index.php?request_site=home');
+        } elseif ($userType === 'lecture') {
+            header('Location: index.php?request_site=home');
+        } elseif ($userType === 'student') {
+            header('Location: index.php?request_site=home');
+        } else {
+            header('Location: index.php'); // fallback
+        }
+            exit();
+        }
+
     } else {
         $errors['login'] = 'Invalid email or password';
         $_SESSION['errors'] = $errors;
