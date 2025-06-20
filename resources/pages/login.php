@@ -43,18 +43,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             'role' => $userType,
         ];
 
-       switch ($userType) {
-            case 'administrator':
-                header('Location: index.php?request_site=administrator/home');
-                break;
-            case 'lecture':
-                header('Location: index.php?request_site=lecture/home');
-                break;
-            case 'student':
-                header('Location: index.php?request_site=student/dashboard_content');
-                break;
-            }
+       if ($user && password_verify($password, $user['password'])) {
+        $_SESSION['user'] = [
+            'id' => $user['Id'],
+            'email' => $user['emailAddress'],
+            'name' => $user['firstName'],
+            'role' => $userType,
+        ];
+
+        if ($userType === 'administrator') {
+            header('Location: index.php?request_site=home');
+        } elseif ($userType === 'lecture') {
+            header('Location: index.php?request_site=home');
+        } elseif ($userType === 'student') {
+            header('Location: index.php?request_site=home');
+        } else {
+            header('Location: index.php'); // fallback
+        }
             exit();
+        }
 
     } else {
         $errors['login'] = 'Invalid email or password';
