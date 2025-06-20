@@ -113,7 +113,6 @@ function updateOtherElements() {
       }
 
       if (descriptions.length > 0) {
-        detectedFaces.push(label);
         labeledDescriptors.push(
           new faceapi.LabeledFaceDescriptors(label, descriptions)
         );
@@ -143,16 +142,28 @@ function updateOtherElements() {
 
       canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 
-      const results = resizedDetections.map((d) => {
-        return faceMatcher.findBestMatch(d.descriptor);
+      const results = resizedDetections.map((d) =>
+        faceMatcher.findBestMatch(d.descriptor)
+      );
+
+      // ✅ Store unique detected faces for multiple detections
+      results.forEach((result) => {
+        const label = result.label;
+        if (
+          label !== "unknown" &&
+          !detectedFaces.includes(label)
+        ) {
+          detectedFaces.push(label);
+        }
       });
-      detectedFaces = results.map((result) => result.label);
+
+      // ✅ Mark attendance for all detected
       markAttendance(detectedFaces);
 
       results.forEach((result, i) => {
         const box = resizedDetections[i].detection.box;
         const drawBox = new faceapi.draw.DrawBox(box, {
-          label: result,
+          label: result.toString(),
         });
         drawBox.draw(canvas);
       });
