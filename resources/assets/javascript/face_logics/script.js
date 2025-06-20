@@ -146,7 +146,17 @@ function updateOtherElements() {
       const results = resizedDetections.map((d) => {
         return faceMatcher.findBestMatch(d.descriptor);
       });
-      detectedFaces = results.map((result) => result.label);
+       results.forEach((result) => {
+        const label = result.label;
+        if (
+          label !== "unknown" &&
+          !detectedFaces.includes(label)
+        ) {
+          detectedFaces.push(label);
+        }
+      });
+
+      // ✅ Mark attendance for all detected
       markAttendance(detectedFaces);
 
       results.forEach((result, i) => {
@@ -232,10 +242,29 @@ function stopWebcam() {
     videoStream = null;
   }
 }
-
+//xxx
 document.getElementById("endAttendance").addEventListener("click", function () {
   sendAttendanceDataToServer();
   const videoContainer = document.querySelector(".video-container");
   videoContainer.style.display = "none";
   stopWebcam();
 });
+document.getElementById("sendEmailsBtn").addEventListener("click", function () {
+    if (confirm("Send attendance emails to students?")) {
+        fetch("sendAttendanceEmails.php", {
+            method: "POST"
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Emails sent.\nSent: ${data.sent}\nFailed: ${data.failed}`);
+            } else {
+                alert("Failed to send emails: " + data.error);
+            }
+        })
+        .catch(error => {
+            alert("Error sending emails: " + error);
+        });
+    }
+});
+

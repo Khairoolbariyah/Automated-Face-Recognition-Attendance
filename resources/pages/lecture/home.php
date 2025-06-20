@@ -98,6 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button id="startButton" class="add">Launch Facial Recognition</button>
                 <button id="endButton" class="add" style="display:none">End Attendance Process</button>
                 <button id="endAttendance" class="add">END Attendance Taking</button>
+                <button id="sendEmailsBtn" class="add">Send Attendance Emails</button>
             </div>
 
             <div class="video-container" style="display:none;">

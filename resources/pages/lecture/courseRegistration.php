@@ -1,5 +1,4 @@
 <?php
-
 $host = "localhost";
 $user = "root";
 $pass = "";
@@ -10,25 +9,50 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
+// Handle form submission  xxxxx
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $session = $_POST['session_name'];
     $program_id = $_POST['program_id'];
     $course_code = $_POST['course_code'];
     $course_name = $_POST['course_name'];
-    $lecture_title = $_POST['lecture_title'];
-    $lecture_venue = $_POST['lecture_venue'];
-    $lecture_date = $_POST['lecture_date'];
 
-    $sql = "INSERT INTO tblcourseregistration (session_name, program_id, course_code, course_name, lecture_title, lecture_venue, lecture_date)
-            VALUES ('$session', '$program_id', '$course_code', '$course_name', '$lecture_title', '$lecture_venue', '$lecture_date')";
+    // Validate lecture input arrays
+    if (isset($_POST['lecture_title']) && is_array($_POST['lecture_title'])) {
+        $lecture_titles = $_POST['lecture_title'];
+        $lecture_venues = $_POST['lecture_venue'];
+        $lecture_dates  = $_POST['lecture_date'];
 
-    if ($conn->query($sql) === TRUE) {
-        echo "<script>alert('Course registration saved successfully');</script>";
+        $success = true;
+
+        // Prepare the insert statement
+        $stmt = $conn->prepare("INSERT INTO tblcourseregistration 
+            (session_name, program_id, course_code, course_name, lecture_title, lecture_venue, lecture_date) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)");
+
+        if ($stmt) {
+            $stmt->bind_param("sssssss", $session, $program_id, $course_code, $course_name, $title, $venue, $date);
+
+            // Loop through each lecture entry
+            foreach ($lecture_titles as $index => $title) {
+                $venue = $lecture_venues[$index];
+                $date  = $lecture_dates[$index];
+                if (!$stmt->execute()) {
+                    $success = false;
+                    break;
+                }
+            }
+            $stmt->close();
+        } else {
+            $success = false;
+        }
+
+        echo "<script>alert('" . ($success ? "Registration successful" : "Registration failed") . "');</script>";
     } else {
-        echo "Error: " . $conn->error;
+        echo "<script>alert('Please add at least one lecture');</script>";
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html>
@@ -57,58 +81,95 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include 'includes/topbar.php'; ?>
     <section class="main">
         <?php include 'includes/sidebar.php'; ?>
+
+        
 <div class="container">
-    <h2>Course Registration Form</h2>
-    <form method="post" action="">
+    <h2>Course Registration</h2>
+    <form method="post">
+        <!-- Static Fields -->
         <div class="form-group">
-            <label for="session">Session</label>
+            <label>Session</label>
             <select name="session_name" required>
-                <option value="">-- Select Session --</option>
+                <option value="">Select Session</option>
                 <?php
-                $currentYear = date('Y');
-                $startYear = 2000;
-                for ($year = $startYear; $year <= $currentYear; $year++) {
-                    $nextYear = $year + 1;
-                    $session = "$year/$nextYear";
-                    echo "<option value=\"$session\">$session</option>";
+                for ($year = 2025; $year <= 2035; $year++) {
+                    $next = $year + 1;
+                    echo "<option value='$year/$next Sem 1'>$year/$next Sem 1</option>";
+                    echo "<option value='$year/$next Sem 2'>$year/$next Sem 2</option>";
                 }
                 ?>
             </select>
         </div>
 
-        <div class="form-group">
-            <label>Program ID</label>
-            <input type="text" name="program_id" required>
+        <div class="form-group"><label>Program ID</label><input name="program_id" required></div>
+
+        <div class="form-group"><label>Course Code</label>
+            <select name="course_code" required>
+                <option value="">Select Course Code</option>
+                <?php
+                $result = $conn->query("SELECT courseCode, name FROM tblcourse");
+                while ($row = $result->fetch_assoc()) {
+                    echo "<option value='{$row["courseCode"]}'>{$row["courseCode"]} - {$row["name"]}</option>";
+                }
+                ?>
+            </select>
         </div>
 
-        <div class="form-group">
-            <label>Course Code</label>
-            <input type="text" name="course_code" required>
+        <div class="form-group"><label>Course Name</label>
+            <select name="course_name" required>
+                <option value="">Select Course Name</option>
+                <?php
+                $result = $conn->query("SELECT name FROM tblcourse");
+                while ($row = $result->fetch_assoc()) {
+                    echo "<option value='{$row["name"]}'>{$row["name"]}</option>";
+                }
+                ?>
+            </select>
         </div>
 
-        <div class="form-group">
-            <label>Course Name</label>
-            <input type="text" name="course_name" required>
+        <!-- Dynamic Lecture Section -->
+        <div id="lecture-section">
+            <h3>Lecture Details</h3>
+            <button type="button" onclick="addLecture()">Add Lecture</button>
         </div>
 
-        <div class="form-group">
-            <label>Lecture Title</label>
-            <input type="text" name="lecture_title" required>
-        </div>
-
-        <div class="form-group">
-            <label>Lecture Venue</label>
-            <input type="text" name="lecture_venue" required>
-        </div>
-
-        <div class="form-group">
-            <label>Lecture Date</label>
-            <input type="date" name="lecture_date" required>
-        </div>
-
-        <button type="submit">Save Registration</button>
+        <br><button type="submit">Save Registration</button>
     </form>
 </div>
 
+<script>
+function addLecture() {
+    const container = document.createElement("div");
+    container.classList.add("lecture-entry");
+
+    container.innerHTML = `
+        <div class="form-group">
+            <label>Lecture Title</label>
+            <input type="text" name="lecture_title[]" required>
+        </div>
+        <div class="form-group">
+            <label>Lecture Venue</label>
+            <select name="lecture_venue[]" required>
+                <option value="">Select Venue</option>
+                <?php
+                $venues = $conn->query("SELECT className FROM tblvenue");
+                while ($v = $venues->fetch_assoc()) {
+                    echo "<option value='{$v["className"]}'>{$v["className"]}</option>";
+                }
+                ?>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Lecture Date</label>
+            <input type="date" name="lecture_date[]" required>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()">Remove</button>
+        <hr>
+    `;
+    document.getElementById("lecture-section").appendChild(container);
+}
+</script>
+
+
 </body>
-</html>
+</html> 
