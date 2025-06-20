@@ -144,7 +144,7 @@
                                     echo "<td>" . $row["firstName"] . "</td>";
                                     echo "<td>" . $row["faculty"] . "</td>";
                                     echo "<td>" . $row["courseCode"] . "</td>";
-                                    echo "<td>" . $row["email"] . "</td>";
+                                    echo "<td>" . $row["emailAddress"] . "</td>";
                                     echo "<td><span><i class='ri-delete-bin-line delete' data-id='{$row["Id"]}' data-name='students'></i></span></td>";
                                     echo "</tr>";
                                 }
