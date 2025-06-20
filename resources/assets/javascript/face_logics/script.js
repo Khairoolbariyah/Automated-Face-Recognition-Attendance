@@ -113,6 +113,7 @@ function updateOtherElements() {
       }
 
       if (descriptions.length > 0) {
+        detectedFaces.push(label);
         labeledDescriptors.push(
           new faceapi.LabeledFaceDescriptors(label, descriptions)
         );
@@ -142,12 +143,10 @@ function updateOtherElements() {
 
       canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 
-      const results = resizedDetections.map((d) =>
-        faceMatcher.findBestMatch(d.descriptor)
-      );
-
-      // ✅ Store unique detected faces for multiple detections
-      results.forEach((result) => {
+      const results = resizedDetections.map((d) => {
+        return faceMatcher.findBestMatch(d.descriptor);
+      });
+       results.forEach((result) => {
         const label = result.label;
         if (
           label !== "unknown" &&
@@ -163,7 +162,7 @@ function updateOtherElements() {
       results.forEach((result, i) => {
         const box = resizedDetections[i].detection.box;
         const drawBox = new faceapi.draw.DrawBox(box, {
-          label: result.toString(),
+          label: result,
         });
         drawBox.draw(canvas);
       });
@@ -250,3 +249,5 @@ document.getElementById("endAttendance").addEventListener("click", function () {
   videoContainer.style.display = "none";
   stopWebcam();
 });
+
+
