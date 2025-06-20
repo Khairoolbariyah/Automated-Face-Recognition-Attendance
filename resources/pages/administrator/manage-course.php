@@ -1,6 +1,6 @@
 <?php
 
-
+//manage course
 if (isset($_POST["addCourse"])) {
     $courseName = htmlspecialchars(trim($_POST["courseName"])); // Escape and trim whitespace
     $courseCode = htmlspecialchars(trim($_POST["courseCode"]));

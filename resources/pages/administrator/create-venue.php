@@ -1,6 +1,6 @@
 <?php
 
-
+//create venue
 if (isset($_POST["addVenue"])) {
     // Sanitize and validate inputs
     $className = htmlspecialchars(trim($_POST['className']));

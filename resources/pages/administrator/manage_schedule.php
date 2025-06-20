@@ -5,7 +5,7 @@ require_once __DIR__ . "/../../../resources/lib/php_functions.php";
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-
+//manage schedule
 // Add schedule
 if (isset($_POST["addSchedule"])) {
     $unitCode = htmlspecialchars(trim($_POST["unitCode"]));

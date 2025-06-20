@@ -152,7 +152,7 @@ if (isset($_POST["addLecture"])) {
 
     <?php js_asset(["admin_functions", "active_link", "delete_request", "script"]) ?>
 
-
+<!--manage lecturer-->
 </body>
 
 </html>

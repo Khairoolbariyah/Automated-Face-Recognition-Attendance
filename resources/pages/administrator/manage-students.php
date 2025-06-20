@@ -11,7 +11,7 @@ if (isset($_POST['addStudent'])) {
     $dateRegistered = date("Y-m-d");
 
     $imageFileNames = []; // Array to hold image file names
-
+//manage students
     // Process and save images
     $folderPath = "resources/labels/{$registrationNumber}/";
     if (!file_exists($folderPath)) {
