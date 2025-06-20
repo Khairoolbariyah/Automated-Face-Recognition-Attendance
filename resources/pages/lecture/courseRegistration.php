@@ -9,7 +9,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Handle form submission  xxx
+// Handle form submission  xxxxx
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $session = $_POST['session_name'];
     $program_id = $_POST['program_id'];
