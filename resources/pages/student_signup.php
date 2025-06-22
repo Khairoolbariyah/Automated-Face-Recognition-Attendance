@@ -1,300 +1,306 @@
 <?php
-require_once __DIR__ . '/../../database/database_connection.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $matricNumber = $_POST['registrationNumber'];
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $firstName = $_POST['firstName'];
     $lastName = $_POST['lastName'];
-    $phoneNo = $_POST['phoneNo'];
     $email = $_POST['email'];
-    $faculty = $_POST['faculty'];
-    $course = $_POST['course'];
     $password = $_POST['password'];
-    $confirmPassword = $_POST['confirmPassword'];
-    $studentImage = '';
+    $registrationNumber = $_POST['registrationNumber'];
+    $courseCode = $_POST['course'];
+    $faculty = $_POST['faculty'];
+    $dateRegistered = date("Y-m-d");
 
-    // Validate required fields
-    if (empty($matricNumber) || empty($firstName) || empty($lastName) || empty($phoneNo) || 
-        empty($email) || empty($faculty) || empty($course) || empty($password) || empty($confirmPassword)) {
-        echo "<script>alert('All fields are required.');</script>";
-        exit();
+    $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+    $imageFileNames = [];
+
+    $folderPath = "resources/labels/{$registrationNumber}/";
+    if (!file_exists($folderPath)) {
+        mkdir($folderPath, 0777, true);
     }
 
-    // Check if email already exists
-    $checkEmail = $pdo->prepare("SELECT * FROM tblstudents WHERE email = ?");
-    $checkEmail->execute([$email]);
-    if ($checkEmail->fetch()) {
-        echo "<script>alert('Email already registered. Please use a different email.');</script>";
-        exit();
-    }
-
-    // Check if matric number already exists
-    $checkMatric = $pdo->prepare("SELECT * FROM tblstudents WHERE registrationNumber = ?");
-    $checkMatric->execute([$matricNumber]);
-    if ($checkMatric->fetch()) {
-        echo "<script>alert('Matric number already registered.');</script>";
-        exit();
-    }
-
-    // Check if passwords match
-    if ($password !== $confirmPassword) {
-        echo "<script>alert('Passwords do not match.');</script>";
-        exit();
-    }
-
-    // Hash password
-    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-    // Set image path
-    $studentImage = $matricNumber . '/image1.png';
-
-    try {
-        // Begin transaction
-        $pdo->beginTransaction();
-
-        // Insert student record
-        $stmt = $pdo->prepare("INSERT INTO tblstudents (registrationNumber, firstName, lastName, phoneNo, email, password, faculty, courseCode, studentImage) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$matricNumber, $firstName, $lastName, $phoneNo, $email, $hashedPassword, $faculty, $course, $studentImage]);
-
-        // Create directory for student images
-        $targetDir = __DIR__ . "/../../resources/labels/" . $matricNumber;
-        if (!is_dir($targetDir)) {
-            mkdir($targetDir, 0777, true);
+    for ($i = 1; $i <= 5; $i++) {
+        if (!empty($_POST["capturedImage$i"])) {
+            $base64Data = explode(',', $_POST["capturedImage$i"])[1];
+            $imageData = base64_decode($base64Data);
+            $labelName = "{$i}.png";
+            file_put_contents($folderPath . $labelName, $imageData);
+            $imageFileNames[] = $labelName;
         }
+    }
 
-        // Save images if they exist
-        if (!empty($_POST['images'])) {
-            foreach ($_POST['images'] as $index => $base64) {
-                if (!empty($base64)) {
-                    $base64 = preg_replace('#^data:image/\w+;base64,#i', '', $base64);
-                    $imageData = base64_decode($base64);
-                    $imageName = $targetDir . "/image" . ($index + 1) . ".png";
-                    file_put_contents($imageName, $imageData);
-                }
-            }
+    $imagesJson = json_encode($imageFileNames);
+
+    $checkQuery = $pdo->prepare("SELECT COUNT(*) FROM tblstudents WHERE registrationNumber = :registrationNumber");
+    $checkQuery->execute([':registrationNumber' => $registrationNumber]);
+    $count = $checkQuery->fetchColumn();
+
+    if ($count > 0) {
+        $_SESSION['message'] = "A student with Registration No: $registrationNumber already exists.";
+        $_SESSION['message_type'] = "error";
+    } else {
+        try {
+            $insertQuery = $pdo->prepare("INSERT INTO tblstudents 
+                (firstName, lastName, email, password, registrationNumber, faculty, courseCode, studentImage, dateRegistered)
+                VALUES 
+                (:firstName, :lastName, :email, :password, :registrationNumber, :faculty, :courseCode, :studentImage, :dateRegistered)
+            ");
+
+            $insertQuery->execute([
+                ':firstName' => $firstName,
+                ':lastName' => $lastName,
+                ':email' => $email,
+                ':password' => $hashedPassword,
+                ':registrationNumber' => $registrationNumber,
+                ':faculty' => $faculty,
+                ':courseCode' => $courseCode,
+                ':studentImage' => $imagesJson,
+                ':dateRegistered' => $dateRegistered
+            ]);
+
+            $_SESSION['message'] = "Registration successful! You can now log in.";
+            $_SESSION['message_type'] = "success";
+            header("Location: login.php");
+            exit;
+        } catch (PDOException $e) {
+            $_SESSION['message'] = "Database error: " . $e->getMessage();
+            $_SESSION['message_type'] = "error";
         }
-
-        // Commit transaction
-        $pdo->commit();
-
-        // Redirect to prevent form resubmission
-        header("Location: index.php?request_site=login&success=1");
-        exit();
-        
-    } catch (Exception $e) {
-        // Rollback transaction on error
-        $pdo->rollBack();
-        echo "<script>alert('Error: " . addslashes($e->getMessage()) . "');</script>";
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Student Sign Up</title>
-    <link rel="stylesheet" href="/Face-Recognition-Attendance-System-main/resources/assets/css/login_styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="resources/images/logo/attnlg.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        .form-group { margin-bottom: 15px; }
-        .form-control {
-            width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, rgb(242, 242, 243), #764ba2);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
         }
-        .form-container { max-width: 500px; margin: auto; }
-        video, canvas { width: 100%; border-radius: 10px; margin-top: 10px; }
-        .camera-controls { text-align: center; margin-top: 10px; }
-        .submit-btn {
-            width: 100%; background-color: rgb(125, 125, 235); color: white;
-            padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;
+
+        .signup-container {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
         }
-        .submit-btn:hover { background-color: #07001f; }
-        .title { text-align: center; }
-        .password-container { position: relative; }
-        .password-container input { width: 100%; padding-right: 40px; }
-        .toggle-password {
-            position: absolute; top: 70%; right: 10px; transform: translateY(-50%);
-            cursor: pointer; color: #000; font-size: 18px;
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
         }
-        .toggle-password:hover { color: #333; }
-        .error { color: red; font-size: 14px; margin-top: 5px; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: #667eea;
+            color: #fff;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background: #556cd6;
+        }
+
+        .message {
+            background: #eaf6ea;
+            border: 1px solid #3cb371;
+            color: #2f6627;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .error-text {
+            color: red;
+            font-size: 13px;
+            margin-top: -5px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .image-box, #camera-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 10px;
+            border: 2px dashed #bbb;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        #multiple-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #multiple-images img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
     </style>
 </head>
 <body>
-    <div class="container" id="signUp">
-        <h2 class="system-title">SMART ATTENDANCE SYSTEM</h2>
-        <h1 class="form-title title">Student Sign Up</h1>
+<div class="signup-container">
+    <?php if (isset($_SESSION['message'])): ?>
+        <div class="message <?= $_SESSION['message_type'] ?? '' ?>">
+            <?= $_SESSION['message']; unset($_SESSION['message'], $_SESSION['message_type']); ?>
+        </div>
+    <?php endif; ?>
 
-        <?php if (isset($_GET['success'])): ?>
-            <div class="alert alert-success">Student registered successfully!</div>
-        <?php endif; ?>
+    <form method="POST" id="signupForm">
+        <h2>Create Your Account</h2>
 
-        <form method="POST" enctype="multipart/form-data" class="form-container" id="signupForm">
-            <div class="form-group">
-                <label>Matric Number</label>
-                <input type="text" id="matricNumber" name="registrationNumber" class="form-control" required>
-                <div id="matricError" class="error"></div>
-            </div>
-            <div class="form-group">
-                <label>First Name</label>
-                <input type="text" name="firstName" class="form-control" required>
-            </div>
-            <div class="form-group">
-                <label>Last Name</label>
-                <input type="text" name="lastName" class="form-control" required>
-            </div>
-            <div class="form-group">
-                <label>Phone Number</label>
-                <input type="text" name="phoneNo" class="form-control" required>
-            </div>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" name="email" class="form-control" required>
-                <div id="emailError" class="error"></div>
-            </div>
-            <div class="form-group">
-                <label>Select Faculty</label>
-                <select name="faculty" class="form-control" required>
-                    <option value="">-- Select Faculty --</option>
-                    <option value="CIT">Computing and Information Technology</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Select Course</label>
-                <select name="course" class="form-control" required>
-                    <option value="">-- Select Course --</option>
-                    <option value="BCT">Computer Technology</option>
-                </select>
-            </div>
-            <div class="form-group password-container">
-                <label>Password</label>
-                <input type="password" id="password" name="password" class="form-control" required minlength="8">
-                <i class="fas fa-eye toggle-password" toggle="#password"></i>
-            </div>
-            <div class="form-group password-container">
-                <label>Confirm Password</label>
-                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required>
-                <i class="fas fa-eye toggle-password" toggle="#confirmPassword"></i>
-                <div id="passwordError" class="error"></div>
-            </div>
+        <input type="text" name="firstName" placeholder="First Name" required>
+        <input type="text" name="lastName" placeholder="Last Name" required>
+        <input type="email" name="email" placeholder="Email Address" required>
+        <input type="password" name="password" placeholder="Create Password" required>
+        <input type="text" name="registrationNumber" id="registrationNumber" placeholder="Registration Number" required>
+        <p id="error" class="error-text">Invalid characters in registration number.</p>
 
-            <!-- Camera Section -->
-            <div class="form-group">
-                <label>Take 5 Photos</label>
-                <video id="video" autoplay playsinline></video>
-                <canvas id="canvas" style="display:none;"></canvas>
-                <div class="camera-controls">
-                    <button type="button" onclick="startCamera()">Start Camera</button>
-                    <button type="button" onclick="captureMultiple()">Capture 5 Images</button>
-                </div>
-                <div id="cameraError" class="error"></div>
-            </div>
-
-            <!-- Hidden image fields -->
-            <input type="hidden" name="images[]" id="img1">
-            <input type="hidden" name="images[]" id="img2">
-            <input type="hidden" name="images[]" id="img3">
-            <input type="hidden" name="images[]" id="img4">
-            <input type="hidden" name="images[]" id="img5">
-
-            <button type="submit" class="submit-btn" id="submitBtn">Register</button>
-        </form>
-
-        <p class="signup-link title">Already have an account?
-            <a href="index.php?request_site=login">Login</a>
-        </p>
-    </div>
-
-    <script>
-        // Password visibility toggle
-        document.querySelectorAll('.toggle-password').forEach(icon => {
-            icon.addEventListener('click', function () {
-                const input = document.querySelector(this.getAttribute('toggle'));
-                const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
-                input.setAttribute('type', type);
-                this.classList.toggle('fa-eye');
-                this.classList.toggle('fa-eye-slash');
-            });
-        });
-
-        // Camera and capture logic
-        const video = document.getElementById("video");
-        const canvas = document.getElementById("canvas");
-        const imgInputs = [
-            document.getElementById("img1"),
-            document.getElementById("img2"),
-            document.getElementById("img3"),
-            document.getElementById("img4"),
-            document.getElementById("img5")
-        ];
-        let imagesCaptured = 0;
-
-        function startCamera() {
-            navigator.mediaDevices.getUserMedia({ video: true })
-                .then(stream => {
-                    video.srcObject = stream;
-                    document.getElementById('cameraError').textContent = '';
-                })
-                .catch(err => {
-                    document.getElementById('cameraError').textContent = "Unable to access camera: " + err;
-                });
-        }
-
-        function captureMultiple() {
-            if (!video.srcObject) {
-                document.getElementById('cameraError').textContent = "Please start camera first";
-                return;
+        <select required name="faculty">
+            <option value="" selected>Select Faculty</option>
+            <?php
+            $facultyNames = getFacultyNames();
+            foreach ($facultyNames as $faculty) {
+                echo '<option value="' . $faculty["facultyCode"] . '">' . $faculty["facultyName"] . '</option>';
             }
+            ?>
+        </select>
 
-            let count = 0;
-            const context = canvas.getContext("2d");
-
-            function captureNext() {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                context.drawImage(video, 0, 0, canvas.width, canvas.height);
-                const dataUrl = canvas.toDataURL("image/png");
-                imgInputs[count].value = dataUrl;
-                count++;
-                imagesCaptured = count;
-                
-                if (count < 5) {
-                    setTimeout(captureNext, 500);
-                } else {
-                    document.getElementById('cameraError').textContent = "";
-                    alert("5 images already captured successfully!");
-                }
+        <select required name="course">
+            <option value="" selected>Select Course</option>
+            <?php
+            $courseNames = getCourseNames();
+            foreach ($courseNames as $course) {
+                echo '<option value="' . $course["courseCode"] . '">' . $course["name"] . '</option>';
             }
+            ?>
+        </select>
 
-            captureNext();
-        }
+        <h3>Take 5 Face Images</h3>
 
-        // Form validation
-        document.getElementById('signupForm').addEventListener('submit', function(e) {
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-            let valid = true;
+        <div class="image-box" onclick="startCamera()">
+            <img src="resources/images/default.png" alt="Tap to Start Camera">
+            <small>Click to activate camera</small>
+        </div>
 
-            // Check passwords match
-            if (password !== confirmPassword) {
-                document.getElementById('passwordError').textContent = "Passwords do not match";
-                valid = false;
-            } else {
-                document.getElementById('passwordError').textContent = "";
-            }
+        <div id="camera-wrapper" style="display: none;">
+            <video id="camera" width="100%" autoplay playsinline></video>
+            <button type="button" onclick="captureImage()" class="btn-submit">Capture</button>
+        </div>
 
-            // Check if all images are captured
-            if (imagesCaptured < 5) {
-                document.getElementById('cameraError').textContent = "Please capture all 5 images";
-                valid = false;
-            }
+        <div id="multiple-images"></div>
 
-            if (!valid) {
-                e.preventDefault();
-            } else {
-                // Disable submit button to prevent double submission
-                document.getElementById('submitBtn').disabled = true;
-            }
-        });
-    </script>
+        <input type="hidden" name="capturedImage1">
+        <input type="hidden" name="capturedImage2">
+        <input type="hidden" name="capturedImage3">
+        <input type="hidden" name="capturedImage4">
+        <input type="hidden" name="capturedImage5">
+
+        <button type="submit" class="btn-submit">Sign Up</button>
+    </form>
+</div>
+
+<script>
+const registrationNumberInput = document.getElementById('registrationNumber');
+const errorMessage = document.getElementById('error');
+const invalidCharacters = /[\\/:*?"<>|]/g;
+
+registrationNumberInput.addEventListener('input', () => {
+    const originalValue = registrationNumberInput.value;
+    const sanitizedValue = originalValue.replace(invalidCharacters, '');
+
+    if (originalValue !== sanitizedValue) {
+        errorMessage.style.display = 'inline';
+        errorMessage.textContent = 'Invalid characters removed.';
+    } else {
+        errorMessage.style.display = 'none';
+    }
+
+    registrationNumberInput.value = sanitizedValue;
+});
+
+let capturedCount = 0;
+
+function startCamera() {
+    const video = document.getElementById('camera');
+    const wrapper = document.getElementById('camera-wrapper');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.srcObject = stream;
+            wrapper.style.display = 'flex';
+        })
+        .catch(err => alert("Camera access denied: " + err));
+}
+
+function captureImage() {
+    if (capturedCount >= 5) {
+        alert("You’ve already captured 5 images.");
+        return;
+    }
+
+    const video = document.getElementById('camera');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    const imageData = canvas.toDataURL('image/png');
+
+    const img = document.createElement('img');
+    img.src = imageData;
+    document.getElementById('multiple-images').appendChild(img);
+
+    document.querySelector(`input[name="capturedImage${capturedCount + 1}"]`).value = imageData;
+
+    capturedCount++;
+}
+</script>
 </body>
 </html>
