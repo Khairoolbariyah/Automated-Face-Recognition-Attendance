@@ -97,7 +97,7 @@
                                     foreach ($result as $row) {
                                         echo "<tr id='rowlecture{$row["Id"]}'>";
                                         echo "<td>" . $row["firstName"] . "</td>";
-                                        echo "<td>" . $row["emailAddress"] . "</td>";
+                                        echo "<td>" . $row["email"] . "</td>";
                                         echo "<td>" . $row["phoneNo"] . "</td>";
                                         echo "<td>" . $row["facultyName"] . "</td>";
                                         echo "<td>" . $row["dateCreated"] . "</td>";

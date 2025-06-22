@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $firstName = $_POST['firstName'];
     $lastName = $_POST['lastName'];
     $phoneNo = $_POST['phoneNo'];
-    $email = $_POST['emailAddress'];
+    $email = $_POST['email'];
     $faculty = $_POST['faculty'];
     $course = $_POST['course'];
     $password = $_POST['password'];
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Check if email already exists
-    $checkEmail = $pdo->prepare("SELECT * FROM tblstudents WHERE emailAddress = ?");
+    $checkEmail = $pdo->prepare("SELECT * FROM tblstudents WHERE email = ?");
     $checkEmail->execute([$email]);
     if ($checkEmail->fetch()) {
         echo "<script>alert('Email already registered. Please use a different email.');</script>";
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->beginTransaction();
 
         // Insert student record
-        $stmt = $pdo->prepare("INSERT INTO tblstudents (registrationNumber, firstName, lastName, phoneNo, emailAddress, password, faculty, courseCode, studentImage) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt = $pdo->prepare("INSERT INTO tblstudents (registrationNumber, firstName, lastName, phoneNo, email, password, faculty, courseCode, studentImage) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$matricNumber, $firstName, $lastName, $phoneNo, $email, $hashedPassword, $faculty, $course, $studentImage]);
 
         // Create directory for student images
@@ -148,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <div class="form-group">
                 <label>Email Address</label>
-                <input type="email" name="emailAddress" class="form-control" required>
+                <input type="email" name="email" class="form-control" required>
                 <div id="emailError" class="error"></div>
             </div>
             <div class="form-group">

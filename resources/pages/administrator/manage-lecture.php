@@ -15,7 +15,7 @@ if (isset($_POST["addLecture"])) {
     if ($email && $firstName && $lastName && $phoneNumber && $faculty) {
         try {
             // Check if lecture already exists
-            $query = $pdo->prepare("SELECT * FROM tbllecture WHERE emailAddress = :email");
+            $query = $pdo->prepare("SELECT * FROM tbllecture WHERE email = :email");
             $query->bindParam(':email', $email);
             $query->execute();
 
@@ -24,7 +24,7 @@ if (isset($_POST["addLecture"])) {
             } else {
                 // Insert new lecture
                 $query = $pdo->prepare("INSERT INTO tbllecture 
-                    (firstName, lastName, emailAddress, password, phoneNo, facultyCode, dateCreated) 
+                    (firstName, lastName, email, password, phoneNo, facultyCode, dateCreated) 
                     VALUES (:firstName, :lastName, :email, :password, :phoneNumber, :faculty, :dateCreated)");
                 $query->bindParam(':firstName', $firstName);
                 $query->bindParam(':lastName', $lastName);
@@ -100,7 +100,7 @@ if (isset($_POST["addLecture"])) {
                                     foreach ($result as $row) {
                                         echo "<tr id='rowlecture{$row["Id"]}'>";
                                         echo "<td>" . $row["firstName"] . "</td>";
-                                        echo "<td>" . $row["emailAddress"] . "</td>";
+                                        echo "<td>" . $row["email"] . "</td>";
                                         echo "<td>" . $row["phoneNo"] . "</td>";
                                         echo "<td>" . $row["facultyCode"] . "</td>";
                                         echo "<td>" . $row["dateCreated"] . "</td>";

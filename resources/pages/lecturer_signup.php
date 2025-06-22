@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $firstName = $_POST['firstName'];
     $lastName = $_POST['lastName'];
     $phoneNo = $_POST['phoneNo'];
-    $email = $_POST['emailAddress'];
+    $email = $_POST['email'];
     $faculty = $_POST['faculty']; // becomes 'facultyCode' in DB
     $password = $_POST['password'];
     $confirmPassword = $_POST['confirmPassword'];
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Check if email already exists
-    $check = $pdo->prepare("SELECT * FROM tbllecture WHERE emailAddress = ?");
+    $check = $pdo->prepare("SELECT * FROM tbllecture WHERE email = ?");
     $check->execute([$email]);
     $result = $check->fetch(PDO::FETCH_ASSOC);
 
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // ✅ Corrected column names to match your DB
         $stmt = $pdo->prepare("
             INSERT INTO tbllecture 
-            (lecturerId, firstName, lastName, phoneNo, emailAddress, password, facultyCode, dateCreated)
+            (lecturerId, firstName, lastName, phoneNo, email, password, facultyCode, dateCreated)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
@@ -144,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input type="email" id="emailAddress" name="emailAddress" class="form-control" required>
+                <input type="email" id="emailAddress" name="email" class="form-control" required>
             </div>
 
             <div class="form-group">

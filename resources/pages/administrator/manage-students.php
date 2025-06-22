@@ -5,10 +5,13 @@ if (isset($_POST['addStudent'])) {
     $firstName = $_POST['firstName'];
     $lastName = $_POST['lastName'];
     $email = $_POST['email'];
+ $password = $_POST['password'];
     $registrationNumber = $_POST['registrationNumber'];
     $courseCode = $_POST['course'];
     $faculty = $_POST['faculty'];
     $dateRegistered = date("Y-m-d");
+
+    $hashedPassword = password_hash($password, PASSWORD_BCRYPT); // Secure password hashing
 
     $imageFileNames = []; // Array to hold image file names
 //manage students
@@ -41,17 +44,17 @@ if (isset($_POST['addStudent'])) {
         $_SESSION['message'] = "Student with the given Registration No: $registrationNumber already exists!";
     } else {
         // Insert new student with images stored as JSON
-        $insertQuery = $pdo->prepare("
-        INSERT INTO tblstudents 
-        (firstName, lastName, email, registrationNumber, faculty, courseCode, studentImage, dateRegistered) 
+        $insertQuery = $pdo->prepare("INSERT INTO tblstudents 
+        (firstName, lastName, email, password, registrationNumber, faculty, courseCode, studentImage, dateRegistered) 
         VALUES 
-        (:firstName, :lastName, :email, :registrationNumber, :faculty, :courseCode, :studentImage, :dateRegistered)
+        (:firstName, :lastName, :email, :password, :registrationNumber, :faculty, :courseCode, :studentImage, :dateRegistered)
     ");
 
         $insertQuery->execute([
             ':firstName' => $firstName,
             ':lastName' => $lastName,
             ':email' => $email,
+            ':password' => $hashedPassword,
             ':registrationNumber' => $registrationNumber,
             ':faculty' => $faculty,
             ':courseCode' => $courseCode,
@@ -147,8 +150,9 @@ if (isset($_POST['addStudent'])) {
                     <div>
                         <div>
                             <input type="text" name="firstName" placeholder="First Name">
-                            <input type="text" name="lastName" " placeholder=" Last Name">
+                            <input type="text" name="lastName"  placeholder=" Last Name">
                             <input type="email" name="email" placeholder="Email Address">
+                             <input type="password" name="password" placeholder="**********" required>
                             <input type="text" required id="registrationNumber" name="registrationNumber" placeholder="Registration Number"> <br>
                             <p id="error" style="color: red; display: none;">Invalid characters in registration number.</p> 
                             <select required name="faculty">
