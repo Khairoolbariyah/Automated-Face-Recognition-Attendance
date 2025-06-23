@@ -5,7 +5,7 @@ let sendingData = false;
 function updateTable() {
   var selectedCourseID = document.getElementById("courseSelect").value;
   var selectedUnitCode = document.getElementById("unitSelect").value;
-  var selectedVenue = document.getElementById("venueSelect").value;
+ var selectedVenue = document.getElementById("venueSelect").value;
   var xhr = new XMLHttpRequest();
   xhr.open("POST", "resources/pages/lecture/manageFolder.php", true);
   xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");

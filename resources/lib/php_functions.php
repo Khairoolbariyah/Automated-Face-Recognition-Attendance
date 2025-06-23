@@ -53,19 +53,19 @@ function getCourseNames()
 
     return $courseNames;
 }
-function getVenueNames()
+function getLectureTittle()
 {
-    $sql = "SELECT className FROM tblvenue";
+    $sql = "SELECT lecture_title FROM tblcourseregistration";
     $result =  fetch($sql);
 
-    $venueNames = array();
+    $lecture_title = array();
     if ($result) {
         foreach ($result as $row) {
-            $venueNames[] = $row;
+            $lecture_title[] = $row;
         }
     }
 
-    return $venueNames;
+    return $lecture_title;
 }
 function getUnitNames()
 {

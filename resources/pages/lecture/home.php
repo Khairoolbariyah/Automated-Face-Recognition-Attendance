@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php include 'includes/sidebar.php'; ?>
         <div class="main--content">
             <div id="messageDiv" class="messageDiv" style="display:none;"> </div>
-            <p style="font:80px; font-weight:400; color:blue; text-align:center; padding-top:2px;">Please select course, unit, and venue first. Before Launching Facial Recognition</p>
+            <p style="font:80px; font-weight:400; color:blue; text-align:center; padding-top:2px;">Please select course, unit, and Lecture first. Before Launching Facial Recognition</p>
             <form class="lecture-options" id="selectForm">
                 <select required name="course" id="courseSelect" onChange="updateTable()">
                     <option value="" selected>Select Course</option>
@@ -84,11 +84,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </select>
 
                 <select required name="venue" id="venueSelect" onChange="updateTable()">
-                    <option value="" selected>Select Venue</option>
+                    <option value="" selected>Select Lecture</option>
                     <?php
-                    $venueNames = getVenueNames();
-                    foreach ($venueNames as $venue) {
-                        echo '<option value="' . $venue["className"] . '">' . $venue["className"] . '</option>';
+                    $lecture_title = getLectureTittle();
+                    foreach ($lecture_title as $tittle) {
+                        echo '<option value="' . $tittle["lecture_title"] . '">' . $tittle["lecture_title"] . '</option>';
                     }
                     ?>
                 </select>

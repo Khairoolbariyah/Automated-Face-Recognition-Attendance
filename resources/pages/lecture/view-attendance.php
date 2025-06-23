@@ -1,218 +1,146 @@
 <?php
+//require_once 'config/db.php'; // Make sure this defines $pdo
 
 $courseCode = isset($_GET['course']) ? $_GET['course'] : '';
 $unitCode = isset($_GET['unit']) ? $_GET['unit'] : '';
 
-$studentRows = fetchStudentRecordsFromDatabase($courseCode, $unitCode);
-
-$coursename = "";
+$coursename = $unitname = '';
 if (!empty($courseCode)) {
-    $coursename_query = "SELECT name FROM tblcourse WHERE courseCode = '$courseCode'";
-    $result = fetch($coursename_query);
-    foreach ($result as $row) {
-
-        $coursename = $row['name'];
-    }
+    $stmt = $pdo->prepare("SELECT name FROM tblcourse WHERE courseCode = ?");
+    $stmt->execute([$courseCode]);
+    $coursename = $stmt->fetchColumn();
 }
-$unitname = "";
 if (!empty($unitCode)) {
-    $unitname_query = "SELECT name FROM tblunit WHERE unitCode = '$unitCode'";
-    $result = fetch($unitname_query);
-    foreach ($result as $row) {
-
-        $unitname = $row['name'];
-    }
+    $stmt = $pdo->prepare("SELECT name FROM tblunit WHERE unitCode = ?");
+    $stmt->execute([$unitCode]);
+    $unitname = $stmt->fetchColumn();
 }
 
-
+$labelFolder = $courseCode; // used for image folder download
 ?>
-
-
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link href="resources/images/logo/attnlg.png" rel="icon">
-    <title>lecture Dashboard</title>
+    <title>Lecture Dashboard</title>
     <link rel="stylesheet" href="resources/assets/css/styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css" rel="stylesheet">
+    <link href="resources/images/logo/attnlg.png" rel="icon">
 </head>
-
-
-
 <body>
-    <?php include 'includes/topbar.php'; ?>
-    <section class="main">
-        <?php include 'includes/sidebar.php'; ?>
-        <div class="main--content">
-            <form class="lecture-options" id="selectForm">
-                <select required name="course" id="courseSelect" onChange="updateTable()">
-                    <option value="" selected>Select Course</option>
-                    <?php
-                    $courseNames = getCourseNames();
-                    foreach ($courseNames as $course) {
-                        echo '<option value="' . $course["courseCode"] . '">' . $course["name"] . '</option>';
-                    }
-                    ?>
-                </select>
+<?php include 'includes/topbar.php'; ?>
+<section class="main">
+    <?php include 'includes/sidebar.php'; ?>
+    <div class="main--content">
 
-                <select required name="unit" id="unitSelect" onChange="updateTable()">
-                    <option value="" selected>Select Unit</option>
-                    <?php
-                    $unitNames = getUnitNames();
-                    foreach ($unitNames as $unit) {
-                        echo '<option value="' . $unit["unitCode"] . '">' . $unit["name"] . '</option>';
-                    }
-                    ?>
-                </select>
-            </form>
+        <form class="lecture-options" id="selectForm">
+            <select required name="course" id="courseSelect" onChange="updateTable()">
+                <option value="" selected>Select Course</option>
+                <?php
+                foreach (getCourseNames() as $course) {
+                    $selected = ($courseCode === $course['courseCode']) ? 'selected' : '';
+                    echo "<option value='{$course['courseCode']}' $selected>{$course['name']}</option>";
+                }
+                ?>
+            </select>
 
-            <button class="add" onclick="exportTableToExcel('attendaceTable', '<?php echo $unitCode ?>_on_<?php echo date('Y-m-d'); ?>','<?php echo $coursename ?>', '<?php echo $unitname ?>')">Export Attendance As Excel</button>
+            <select required name="unit" id="unitSelect" onChange="updateTable()">
+                <option value="" selected>Select Unit</option>
+                <?php
+                foreach (getUnitNames() as $unit) {
+                    $selected = ($unitCode === $unit['unitCode']) ? 'selected' : '';
+                    echo "<option value='{$unit['unitCode']}' $selected>{$unit['name']}</option>";
+                }
+                ?>
+            </select>
+        </form>
 
-            <div class="table-container">
-                <div class="title">
-                    <h2 class="section--title">Attendance Preview</h2>
-                </div>
-                <div class="table attendance-table" id="attendaceTable">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Registration No</th>
-                                <?php
-                                // Fetch distinct dates for the selected course and unit
-                                $distinctDatesQuery = "SELECT DISTINCT dateMarked FROM tblattendance WHERE course = :courseCode AND unit = :unitCode";
-                                $stmtDates = $pdo->prepare($distinctDatesQuery);
-                                $stmtDates->execute([
-                                    ':courseCode' => $courseCode,
-                                    ':unitCode' => $unitCode,
-                                ]);
-                                $distinctDatesResult = $stmtDates->fetchAll(PDO::FETCH_ASSOC);
+        <button class="add" onclick="exportTableToExcel('attendaceTable', '<?= $unitCode ?>_on_<?= date('Y-m-d') ?>', '<?= $coursename ?>', '<?= $unitname ?>')">
+            Export Attendance As Excel
+        </button>
 
-                                // Display each distinct date as a column header
-                                if ($distinctDatesResult) {
-                                    foreach ($distinctDatesResult as $dateRow) {
-                                        echo "<th>" . $dateRow['dateMarked'] . "</th>";
-                                    }
-                                }
-                                ?>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php
-                            // Fetch all unique students for the given course and unit
-                            $studentsQuery = "SELECT DISTINCT studentRegistrationNumber FROM tblattendance WHERE course = :courseCode AND unit = :unitCode";
-                            $stmtStudents = $pdo->prepare($studentsQuery);
-                            $stmtStudents->execute([
-                                ':courseCode' => $courseCode,
-                                ':unitCode' => $unitCode,
-                            ]);
-                            $studentRows = $stmtStudents->fetchAll(PDO::FETCH_ASSOC);
+        <a href="resources/download-images.php?label=<?php echo urlencode($courseCode); ?>" class="btn">Download Images (ZIP)</a>
 
-                            // Display each student's attendance row
-                            foreach ($studentRows as $row) {
-                                echo "<tr>";
-                                echo "<td>" . $row['studentRegistrationNumber'] . "</td>";
-
-                                // Loop through each date and fetch the attendance status for the student
-                                foreach ($distinctDatesResult as $dateRow) {
-                                    $date = $dateRow['dateMarked'];
-
-                                    // Fetch attendance for the current student and date
-                                    $attendanceQuery = "SELECT attendanceStatus FROM tblattendance 
-                                    WHERE studentRegistrationNumber = :studentRegistrationNumber 
-                                    AND dateMarked = :date 
-                                    AND course = :courseCode 
-                                    AND unit = :unitCode";
-                                    $stmtAttendance = $pdo->prepare($attendanceQuery);
-                                    $stmtAttendance->execute([
-                                        ':studentRegistrationNumber' => $row['studentRegistrationNumber'],
-                                        ':date' => $date,
-                                        ':courseCode' => $courseCode,
-                                        ':unitCode' => $unitCode,
-                                    ]);
-                                    $attendanceResult = $stmtAttendance->fetch(PDO::FETCH_ASSOC);
-
-                                    // Display attendance status or default to "Absent"
-                                    if ($attendanceResult) {
-                                        echo "<td>" . $attendanceResult['attendanceStatus'] . "</td>";
-                                    } else {
-                                        echo "<td>Absent</td>";
-                                    }
-                                }
-
-                                echo "</tr>";
-                            }
-                            ?>
-                        </tbody>
-                    </table>
-
-                </div>
+        <div class="table-container">
+            <div class="title">
+                <h2 class="section--title">Attendance Preview</h2>
             </div>
+            <div class="table attendance-table" id="attendaceTable">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Registration No</th>
+                            <?php
+                            $stmt = $pdo->prepare("SELECT DISTINCT dateMarked FROM tblattendance WHERE course = :course AND unit = :unit");
+                            $stmt->execute([':course' => $courseCode, ':unit' => $unitCode]);
+                            $dates = $stmt->fetchAll(PDO::FETCH_COLUMN);
+                            foreach ($dates as $date) echo "<th>$date</th>";
+                            ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        $stmt = $pdo->prepare("SELECT DISTINCT studentRegistrationNumber FROM tblattendance WHERE course = :course AND unit = :unit");
+                        $stmt->execute([':course' => $courseCode, ':unit' => $unitCode]);
+                        $students = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
+                        foreach ($students as $regNo) {
+                            echo "<tr><td>$regNo</td>";
+                            foreach ($dates as $date) {
+                                $stmt = $pdo->prepare("SELECT attendanceStatus FROM tblattendance WHERE studentRegistrationNumber = :reg AND dateMarked = :date AND course = :course AND unit = :unit");
+                                $stmt->execute([
+                                    ':reg' => $regNo,
+                                    ':date' => $date,
+                                    ':course' => $courseCode,
+                                    ':unit' => $unitCode
+                                ]);
+                                $status = $stmt->fetchColumn() ?: 'Absent';
+                                echo "<td>$status</td>";
+                            }
+                            echo "</tr>";
+                        }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
-        </div>
-    </section>
-    <div>
+    </div>
+</section>
 </body>
+
 <?php js_asset(['min/js/filesaver', 'min/js/xlsx', 'active_link']) ?>
 
-
-
 <script>
-    function updateTable() {
-        var courseSelect = document.getElementById("courseSelect");
-        var unitSelect = document.getElementById("unitSelect");
-
-        var selectedCourse = courseSelect.value;
-        var selectedUnit = unitSelect.value;
-
-        var url = "download-record";
-        if (selectedCourse && selectedUnit) {
-            url += "?course=" + encodeURIComponent(selectedCourse) + "&unit=" + encodeURIComponent(selectedUnit);
-            window.location.href = url;
-
-        }
+function updateTable() {
+    const course = document.getElementById('courseSelect').value;
+    const unit = document.getElementById('unitSelect').value;
+    if (course && unit) {
+        window.location.href = `download-record?course=${encodeURIComponent(course)}&unit=${encodeURIComponent(unit)}`;
     }
+}
 
-    function exportTableToExcel(tableId, filename = '', courseCode = '', unitCode = '') {
-        var table = document.getElementById(tableId);
-        var currentDate = new Date();
-        var formattedDate = currentDate.toLocaleDateString(); // Format the date as needed
+function exportTableToExcel(tableId, filename = '', course = '', unit = '') {
+    const table = document.getElementById(tableId);
+    const date = new Date().toLocaleDateString();
+    const headerContent = `<p><strong>Attendance for:</strong> ${course}, <strong>Unit:</strong> ${unit}, <strong>Date:</strong> ${date}</p>`;
+    const headerRow = document.createElement('tr');
+    const cell = headerRow.insertCell(0);
+    cell.colSpan = table.rows[0].cells.length;
+    cell.innerHTML = headerContent;
+    table.querySelector('thead').prepend(headerRow);
 
-        var headerContent = '<p style="font-weight:700;"> Attendance for : ' + courseCode + ' Unit name : ' + unitCode + ' On: ' + formattedDate + '</p>';
-        var tbody = document.createElement('tbody');
-        var additionalRow = tbody.insertRow(0);
-        var additionalCell = additionalRow.insertCell(0);
-        additionalCell.innerHTML = headerContent;
-        table.insertBefore(tbody, table.firstChild);
-        var wb = XLSX.utils.table_to_book(table, {
-            sheet: "Attendance"
-        });
-        var wbout = XLSX.write(wb, {
-            bookType: 'xlsx',
-            bookSST: true,
-            type: 'binary'
-        });
-        var blob = new Blob([s2ab(wbout)], {
-            type: 'application/octet-stream'
-        });
-        if (!filename.toLowerCase().endsWith('.xlsx')) {
-            filename += '.xlsx';
-        }
+    const wb = XLSX.utils.table_to_book(table, { sheet: "Attendance" });
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+    const blob = new Blob([s2ab(wbout)], { type: 'application/octet-stream' });
 
-        saveAs(blob, filename);
-    }
+    saveAs(blob, filename.endsWith('.xlsx') ? filename : filename + '.xlsx');
+}
 
-    function s2ab(s) {
-        var buf = new ArrayBuffer(s.length);
-        var view = new Uint8Array(buf);
-        for (var i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xFF;
-        return buf;
-    }
+function s2ab(s) {
+    const buf = new ArrayBuffer(s.length);
+    const view = new Uint8Array(buf);
+    for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xFF;
+    return buf;
+}
 </script>
-
 </html>

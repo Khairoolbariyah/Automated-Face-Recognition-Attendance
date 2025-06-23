@@ -9,49 +9,61 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Handle form submission  xxxxx
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// Fetch lecturer and venue options
+$lecturerOptions = '';
+$result = $conn->query("SELECT Id, firstName, lastName FROM tbllecture");
+while ($row = $result->fetch_assoc()) {
+    $lecturerOptions .= "<option value='{$row["firstName"]} {$row["lastName"]}'>{$row["firstName"]} {$row["lastName"]}</option>";
+}
+
+$venueOptions = '';
+$result = $conn->query("SELECT className FROM tblvenue");
+while ($row = $result->fetch_assoc()) {
+    $venueOptions .= "<option value='{$row["className"]}'>{$row["className"]}</option>";
+}
+
+// Handle form submission
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $session = $_POST['session_name'];
-    $program_id = $_POST['program_id'];
-    $course_code = $_POST['course_code'];
-    $course_name = $_POST['course_name'];
+    $program_id = $_POST['course_id'];
+    $course_code = $_POST['unit_code'];
+    $course_name = $_POST['unit_name'];
 
-    // Validate lecture input arrays
-    if (isset($_POST['lecture_title']) && is_array($_POST['lecture_title'])) {
-        $lecture_titles = $_POST['lecture_title'];
-        $lecture_venues = $_POST['lecture_venue'];
-        $lecture_dates  = $_POST['lecture_date'];
+    if (!empty($_POST['lecture_title'])) {
+        $titles = $_POST['lecture_title'];
+        $lecturers = $_POST['lecturer_name'];
+        $venues = $_POST['lecture_venue'];
+        $s_venues = $_POST['specific_venue'];
+        $dates = $_POST['lecture_date'];
 
-        $success = true;
 
-        // Prepare the insert statement
         $stmt = $conn->prepare("INSERT INTO tblcourseregistration 
-            (session_name, program_id, course_code, course_name, lecture_title, lecture_venue, lecture_date) 
-            VALUES (?, ?, ?, ?, ?, ?, ?)");
+            (session_name, course_id, unit_code, unit_name, lecture_title, lecturer_name, lecture_venue,specific_venue, lecture_date) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?,?)");
 
         if ($stmt) {
-            $stmt->bind_param("sssssss", $session, $program_id, $course_code, $course_name, $title, $venue, $date);
+            $stmt->bind_param("sssssssss", $session, $program_id, $course_code, $course_name, $title, $lecturer, $venue,$specificVenue, $date);
 
-            // Loop through each lecture entry
-            foreach ($lecture_titles as $index => $title) {
-                $venue = $lecture_venues[$index];
-                $date  = $lecture_dates[$index];
+            $success = true;
+            foreach ($titles as $i => $title) {
+                $lecturer = $lecturers[$i];
+                $venue = $venues[$i];
+                $specificVenue = $s_venues[$i];
+                $date = $dates[$i];
                 if (!$stmt->execute()) {
                     $success = false;
                     break;
                 }
             }
             $stmt->close();
-        } else {
-            $success = false;
+            echo "<script>alert('" . ($success ? "Registration successful" : "Registration failed") . "');</script>";
         }
-
-        echo "<script>alert('" . ($success ? "Registration successful" : "Registration failed") . "');</script>";
     } else {
-        echo "<script>alert('Please add at least one lecture');</script>";
+        echo "<script>alert('Please add at least one lecture.');</script>";
     }
 }
 ?>
+
 
 
 <!DOCTYPE html>
@@ -101,25 +113,34 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </select>
         </div>
 
-        <div class="form-group"><label>Program ID</label><input name="program_id" required></div>
+        <div class="form-group"><label>Course ID</label></div>
+        <select name="course_id" required>
+    <option value="">Select Course</option>
+    <?php
+    $result = $conn->query("SELECT Id, name FROM tblcourse");
+    while ($row = $result->fetch_assoc()) {
+        echo "<option value='{$row["Id"]}'>{$row["name"]}</option>";
+    }
+    ?>
+</select>
 
-        <div class="form-group"><label>Course Code</label>
-            <select name="course_code" required>
-                <option value="">Select Course Code</option>
+        <div class="form-group"><label>Unit Code</label>
+            <select name="unit_code" required>
+                <option value="">Select Unit Code</option>
                 <?php
-                $result = $conn->query("SELECT courseCode, name FROM tblcourse");
+                $result = $conn->query("SELECT unitCode, name FROM tblunit");
                 while ($row = $result->fetch_assoc()) {
-                    echo "<option value='{$row["courseCode"]}'>{$row["courseCode"]} - {$row["name"]}</option>";
+                    echo "<option value='{$row["unitCode"]}'>{$row["unitCode"]} - {$row["name"]}</option>";
                 }
                 ?>
             </select>
         </div>
 
-        <div class="form-group"><label>Course Name</label>
-            <select name="course_name" required>
-                <option value="">Select Course Name</option>
+        <div class="form-group"><label>Unit Name</label>
+            <select name="unit_name" required>
+                <option value="">Select Unit Name</option>
                 <?php
-                $result = $conn->query("SELECT name FROM tblcourse");
+                $result = $conn->query("SELECT name FROM tblunit");
                 while ($row = $result->fetch_assoc()) {
                     echo "<option value='{$row["name"]}'>{$row["name"]}</option>";
                 }
@@ -148,6 +169,18 @@ function addLecture() {
             <input type="text" name="lecture_title[]" required>
         </div>
         <div class="form-group">
+            <label>Lecturer Name</label>
+            <select name="lecturer_name[]" required>
+                <option value="">Select Lecturer Name</option>
+                <?php
+                    $lecturers = fetch("SELECT Id, firstName, lastName FROM tbllecture");
+                    foreach ($lecturers as $lec) {
+                        echo "<option value='{$lec["Id"]}'>{$lec["firstName"]} {$lec["lastName"]}</option>";
+                    }
+                    ?>
+            </select>
+        </div>
+        <div class="form-group">
             <label>Lecture Venue</label>
             <select name="lecture_venue[]" required>
                 <option value="">Select Venue</option>
@@ -158,6 +191,10 @@ function addLecture() {
                 }
                 ?>
             </select>
+        </div>
+       <div class="form-group">
+            <label>Specific Venue</label>
+            <input type="text" name="specific_venue[]" required>
         </div>
         <div class="form-group">
             <label>Lecture Date</label>

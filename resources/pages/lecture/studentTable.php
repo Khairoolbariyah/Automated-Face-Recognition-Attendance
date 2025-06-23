@@ -8,7 +8,7 @@
                 <th>Name</th>
                 <th>Course</th>
                 <th>Unit</th>
-                <th>Venue</th>
+                <th>Lecture Title</th>
                 <th>Attendance</th>
                 <th>Settings</th>
             </tr>
