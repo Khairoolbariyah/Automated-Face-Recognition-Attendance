@@ -120,7 +120,7 @@ function display_error($error, $is_main = false)
 
             <p class="signup-link">
                 Don't have an account?
-                <a href="signup_select.php">Sign up</a>
+                <a href="index.php?request_site=signup_select">Sign up</a>
             </p>
 
         </form>
