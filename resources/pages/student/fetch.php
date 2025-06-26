@@ -1,9 +1,15 @@
 <?php
-require_once 'database_connection.php';
-$course_id = intval($_GET['course_id'] ?? 0);
+require_once __DIR__ . "/../../../database/database_connection.php";
+
+$courseId = $_GET['course_id'] ?? '';
+
+if (!$courseId) {
+    echo json_encode([]);
+    exit;
+}
 
 $stmt = $pdo->prepare("SELECT unitCode, name FROM tblunit WHERE courseID = ?");
-$stmt->execute([$course_id]);
+$stmt->execute([$courseId]);
 $units = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 header('Content-Type: application/json');
