@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 26, 2025 at 05:05 PM
+-- Generation Time: Jun 26, 2025 at 10:08 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -80,7 +80,9 @@ CREATE TABLE `tblattendance` (
 
 INSERT INTO `tblattendance` (`attendanceID`, `studentRegistrationNumber`, `course`, `attendanceStatus`, `dateMarked`, `unit`, `scheduleId`, `markedBy`, `timestamp`) VALUES
 (96, '221021320', 'UR6523002', 'Absent', '2025-06-26', 'NMJ20003', NULL, NULL, '2025-06-26 14:22:30'),
-(97, '221021329', 'UR6523002', 'present', '2025-06-26', 'NMJ20003', NULL, NULL, '2025-06-26 14:22:30');
+(97, '221021329', 'UR6523002', 'present', '2025-06-26', 'NMJ20003', NULL, NULL, '2025-06-26 14:22:30'),
+(98, '221021320', 'UR6523002', 'Absent', '2025-06-26', 'NMJ30004', NULL, NULL, '2025-06-26 15:15:03'),
+(99, '221021329', 'UR6523002', 'present', '2025-06-26', 'NMJ30004', NULL, NULL, '2025-06-26 15:15:03');
 
 -- --------------------------------------------------------
 
@@ -121,7 +123,10 @@ CREATE TABLE `tblcourseregistration` (
   `lecture_title` varchar(200) NOT NULL,
   `lecturer_name` varchar(200) NOT NULL,
   `lecture_venue` varchar(200) NOT NULL,
+  `specific_venue` varchar(200) NOT NULL,
   `lecture_date` date NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
   `date_created` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -129,16 +134,24 @@ CREATE TABLE `tblcourseregistration` (
 -- Dumping data for table `tblcourseregistration`
 --
 
-INSERT INTO `tblcourseregistration` (`id`, `session_name`, `course_id`, `unit_code`, `unit_name`, `lecture_title`, `lecturer_name`, `lecture_venue`, `lecture_date`, `date_created`) VALUES
-(1, '2021/2022', 'UR6523002', 'NMJ32004', 'Algorithm And Data Structure', 'Table Structure Chapter 4', '', 'Dewan Kuliah 4', '2025-06-19', '2025-06-18 16:13:26'),
-(2, '2021/2022', 'UR6523002', 'NMJ32004', 'Algorithm And Data Structure', 'Table Structure Chapter 4', '', 'Dewan Kuliah 4', '2025-06-19', '2025-06-18 16:13:50'),
-(3, '2025/2026 Sem 1', 'UR6523002', 'BCT', 'Computer Technology', 'Table Structure Chapter 4', '', 'b34', '2025-06-19', '2025-06-19 03:40:02'),
-(4, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '2025-06-20', '2025-06-19 16:25:55'),
-(5, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '2025-06-20', '2025-06-19 16:28:11'),
-(6, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '2025-06-20', '2025-06-19 16:31:13'),
-(7, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '2025-06-20', '2025-06-19 16:56:45'),
-(8, '2025/2026 Sem 2', 'UR6523002', '66778899', 'Computer Technology', 'dsfsfdfdsff', '', 'b34', '2025-06-20', '2025-06-19 17:03:24'),
-(9, '2025/2026 Sem 2', 'UR6523002', 'BCT', 'Computer Technology', 'dsfsfdfdsffdsa', '', 'b34', '2025-06-20', '2025-06-20 15:30:19');
+INSERT INTO `tblcourseregistration` (`id`, `session_name`, `course_id`, `unit_code`, `unit_name`, `lecture_title`, `lecturer_name`, `lecture_venue`, `specific_venue`, `lecture_date`, `start_time`, `end_time`, `date_created`) VALUES
+(1, '2021/2022', 'UR6523002', 'NMJ32004', 'Algorithm And Data Structure', 'Table Structure Chapter 4', '', 'Dewan Kuliah 4', '', '2025-06-19', '00:00:00', '00:00:00', '2025-06-18 16:13:26'),
+(2, '2021/2022', 'UR6523002', 'NMJ32004', 'Algorithm And Data Structure', 'Table Structure Chapter 4', '', 'Dewan Kuliah 4', '', '2025-06-19', '00:00:00', '00:00:00', '2025-06-18 16:13:50'),
+(3, '2025/2026 Sem 1', 'UR6523002', 'BCT', 'Computer Technology', 'Table Structure Chapter 4', '', 'b34', '', '2025-06-19', '00:00:00', '00:00:00', '2025-06-19 03:40:02'),
+(4, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '', '2025-06-20', '00:00:00', '00:00:00', '2025-06-19 16:25:55'),
+(5, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '', '2025-06-20', '00:00:00', '00:00:00', '2025-06-19 16:28:11'),
+(6, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '', '2025-06-20', '00:00:00', '00:00:00', '2025-06-19 16:31:13'),
+(7, '2025/2026 Sem 2', 'UR6523002', '66778899', 'komputer', 'sdadsdasd', '', 'b34', '', '2025-06-20', '00:00:00', '00:00:00', '2025-06-19 16:56:45'),
+(8, '2025/2026 Sem 2', 'UR6523002', '66778899', 'Computer Technology', 'dsfsfdfdsff', '', 'b34', '', '2025-06-20', '00:00:00', '00:00:00', '2025-06-19 17:03:24'),
+(9, '2025/2026 Sem 2', 'UR6523002', 'BCT', 'Computer Technology', 'dsfsfdfdsffdsa', '', 'b34', '', '2025-06-20', '00:00:00', '00:00:00', '2025-06-20 15:30:19'),
+(10, '2025/2026 Sem 1', '12', 'NMJ30004', 'Principle of Computer Architecture', 'TOPIC 1 - CPU ', '18', 'DK5', '', '2025-06-27', '00:00:00', '00:00:00', '2025-06-26 15:11:50'),
+(11, '2025/2026 Sem 1', '12', 'NMJ30004', 'Principle of Computer Architecture', 'TOPIC 2 - MEMORY', '18', 'DK1', '', '2025-06-30', '00:00:00', '00:00:00', '2025-06-26 15:13:29'),
+(12, '2025/2026 Sem 1', '12', 'NMJ30004', 'Principle of Computer Architecture', 'TOPIC 3 - MICROPROGRAM', '18', 'DK2', '', '2025-06-30', '00:00:00', '00:00:00', '2025-06-26 18:35:34'),
+(13, '2025/2026 Sem 1', '12', 'NMJ20003', 'Algorithm & Data Structure', 'TOPIC 5 - BINARY TREE', '17', 'DK5', '', '2025-06-30', '00:00:00', '00:00:00', '2025-06-26 18:44:20'),
+(14, '2025/2026 Sem 1', '12', 'NMJ30004', 'Principle of Computer Architecture', 'TOPIC 3 - MICROPROGRAM', 'ADAM MAHFAZ', 'DK5', '', '2025-06-30', '00:00:00', '00:00:00', '2025-06-26 18:54:36'),
+(15, '2025/2026 Sem 1', '12', 'NMJ20003', 'Algorithm & Data Structure', 'TOPIC 5 - BINARY TREE', 'SALINA MOHD ASI', 'DK5', '', '2025-06-30', '00:00:00', '00:00:00', '2025-06-26 19:10:14'),
+(16, '2025/2026 Sem 1', '12', 'NMJ20003', 'Algorithm & Data Structure', 'TOPIC 5 - BINARY TREE', 'SALINA MOHD ASI', 'DK5', '', '2025-07-02', '00:00:00', '00:00:00', '2025-06-26 19:30:52'),
+(17, '2025/2026 Sem 1', '12', 'NMJ30004', 'Principle of Computer Architecture', 'TOPIC 3 - MICROPROGRAM', 'ADAM MAHFAZ', 'MKM2', '', '2025-07-01', '00:00:00', '00:00:00', '2025-06-26 19:39:23');
 
 -- --------------------------------------------------------
 
@@ -202,10 +215,22 @@ CREATE TABLE `tblschedule` (
   `unitCode` varchar(50) NOT NULL,
   `venueId` int(10) NOT NULL,
   `dayOfWeek` varchar(10) NOT NULL,
+  --`lecture_date` date NOT NULL,
   `startTime` time NOT NULL,
   `endTime` time NOT NULL,
   `lecturerId` int(10) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `tblschedule`
+--
+
+INSERT INTO `tblschedule` (`Id`, `unitCode`, `venueId`, `dayOfWeek`, `lecture_date`, `startTime`, `endTime`, `lecturerId`) VALUES
+(27, 'NMJ20003', 17, 'Tuesday', '0000-00-00', '08:00:00', '09:00:00', 17),
+(28, 'NMJ30004', 19, 'Monday', '0000-00-00', '08:00:00', '12:00:00', 18),
+(29, 'NMJ20003', 19, 'Monday', '0000-00-00', '10:00:00', '12:00:00', 17),
+(30, 'NMJ20003', 19, 'Wednesday', '0000-00-00', '08:00:00', '12:00:00', 17),
+(31, 'NMJ30004', 20, 'Tuesday', '0000-00-00', '08:00:00', '10:00:00', 18);
 
 -- --------------------------------------------------------
 
@@ -399,7 +424,7 @@ ALTER TABLE `tbladmin`
 -- AUTO_INCREMENT for table `tblattendance`
 --
 ALTER TABLE `tblattendance`
-  MODIFY `attendanceID` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=98;
+  MODIFY `attendanceID` int(50) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=100;
 
 --
 -- AUTO_INCREMENT for table `tblcourse`
@@ -411,7 +436,7 @@ ALTER TABLE `tblcourse`
 -- AUTO_INCREMENT for table `tblcourseregistration`
 --
 ALTER TABLE `tblcourseregistration`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `tblfaculty`
@@ -429,7 +454,7 @@ ALTER TABLE `tbllecture`
 -- AUTO_INCREMENT for table `tblschedule`
 --
 ALTER TABLE `tblschedule`
-  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+  MODIFY `Id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
 -- AUTO_INCREMENT for table `tblstudents`

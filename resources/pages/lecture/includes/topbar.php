@@ -29,7 +29,7 @@ $profileImage = (!empty($profileImageName) && file_exists($fullPath))
 <section class="header">
     <div class="logo">
         <i class="ri-menu-line icon icon-0 menu"></i>
-        <h2>Attendance M<span>s</span></h2>
+        <h2>i-FACE Attendance</span></h2>
     </div>
     <div class="search--notification--profile">
         <div id="searchInput" class="search">
@@ -49,25 +49,25 @@ $profileImage = (!empty($profileImageName) && file_exists($fullPath))
 <div id="profileModal" class="modal" style="display:none;">
   <div class="modal-content">
     <span class="close" onclick="closeProfileModal()">&times;</span>
-    <h3>Profil Pensyarah</h3>
+    <h3>Lecturer Profile</h3>
     <form id="profileForm" enctype="multipart/form-data">
-      <label>Nama:</label>
+      <label>Name:</label>
       <input type="text" value="<?php echo $lecturer['firstName'] . ' ' . $lecturer['lastName'] ?>" readonly>
 
       <label>Email:</label>
-      <input type="email" value="<?php echo $lecturer['emailAddress'] ?>" readonly>
+      <input type="email" value="<?php echo $lecturer['email'] ?>" readonly>
 
-      <label>No Telefon:</label>
+      <label>Phone No:</label>
       <input type="text" id="userPhone" value="<?php echo $lecturer['phoneNo'] ?>" readonly>
 
-      <label>Kata Laluan Baru:</label>
-      <input type="password" id="userPassword" placeholder="(Opsyen jika ingin tukar)" readonly>
+      <label>New Password:</label>
+      <input type="password" id="userPassword" placeholder="(Change password here)" readonly>
 
-      <label>Gambar Profil:</label>
+      <label>Profile picture:</label>
       <input type="file" id="userImage" name="userImage" accept="image/*" style="display:none;" disabled>
 
       <button type="button" onclick="enableEdit()">Edit</button>
-      <button type="submit" id="saveBtn" style="display:none;">Simpan</button>
+      <button type="submit" id="saveBtn" style="display:none;">Save</button>
     </form>
   </div>
 </div>
@@ -125,7 +125,7 @@ $profileImage = (!empty($profileImageName) && file_exists($fullPath))
         })
         .catch(err => {
             console.error('Fetch error:', err);
-            alert('Ralat semasa hantar data.');
+            alert('Error');
         });
     });
 </script>
