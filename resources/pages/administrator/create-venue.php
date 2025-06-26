@@ -76,16 +76,16 @@ if (isset($_POST["addVenue"])) {
                 <div class="title">
                     <h2 class="section--title">Rooms</h2>
                     <div class="rooms--right--btns">
-                        <select name="date" id="date" class="dropdown room--filter">
-                            <option>Filter</option>
+                        <select name="statusFilter" id="statusFilter" class="dropdown room--filter">
+                            <option value="">Filter</option>
                             <option value="free">Free</option>
                             <option value="scheduled">Scheduled</option>
                         </select>
-                        <button id="addClass1" class="add show-form"><i class="ri-add-line"></i>Add lecture room</button>
+                        <!--<button id="addClass1" class="add show-form"><i class="ri-add-line"></i>Add lecture room</button>-->
                     </div>
                 </div>
                 <div class="rooms--cards">
-                    <a href="#" class="room--card">
+                    <a href="#" class="room--card"data-status="free">
                         <div class="img--box--cover">
                             <div class="img--box">
                                 <img src="resources/images/office image.jpeg" alt="">
@@ -93,7 +93,7 @@ if (isset($_POST["addVenue"])) {
                         </div>
                         <p class="free">Office</p>
                     </a>
-                    <a href="#" class="room--card">
+                    <a href="#" class="room--card"data-status="free">
                         <div class="img--box--cover">
                             <div class="img--box">
                                 <img src="resources/images/class.jpeg" alt="">
@@ -102,7 +102,7 @@ if (isset($_POST["addVenue"])) {
                         <p class="free">Class</p>
                     </a>
 
-                    <a href="#" class="room--card">
+                    <a href="#" class="room--card"data-status="scheduled">  
                         <div class="img--box--cover">
                             <div class="img--box">
                                 <img src="resources/images/lecture hall.jpeg" alt="">
@@ -111,7 +111,7 @@ if (isset($_POST["addVenue"])) {
                         <p class="free">Lecture Hall</p>
                     </a>
 
-                    <a href="#" class="room--card">
+                    <a href="#" class="room--card"data-status="scheduled">
                         <div class="img--box--cover">
                             <div class="img--box">
                                 <img src="resources/images/computer lab.jpeg" alt="">
@@ -119,7 +119,7 @@ if (isset($_POST["addVenue"])) {
                         </div>
                         <p class="free">Computer Lab</p>
                     </a>
-                    <a href="#" class="room--card">
+                    <a href="#" class="room--card"data-status="free">
                         <div class="img--box--cover">
                             <div class="img--box">
                                 <img src="resources/images/laboratory.jpeg" alt="">
@@ -133,7 +133,7 @@ if (isset($_POST["addVenue"])) {
             <div class="table-container">
                 <div class="title" id="addClass2">
                     <h2 class="section--title">Lecture Rooms</h2>
-                    <button class="add show-form"><i class="ri-add-line"></i>Add Class</button>
+                    <button class="add show-form"><i class="ri-add-line"></i>Add Venue</button>
                 </div>
 
                 <div class="table">
@@ -154,19 +154,19 @@ if (isset($_POST["addVenue"])) {
                             $stmt = $pdo->query($sql);
                             $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             if ($result) {
-                                foreach ($result as $row)
-                                    echo "<tr id='rowvenue{$row["Id"]}'>";
-                                echo "<td>" . $row["className"] . "</td>";
-                                echo "<td>" . $row["facultyCode"] . "</td>";
-                                echo "<td>" . $row["currentStatus"] . "</td>";
-                                echo "<td>" . $row["capacity"] . "</td>";
-                                echo "<td>" . $row["classification"] . "</td>";
-                                echo "<td><span><i class='ri-delete-bin-line delete' data-id='{$row["Id"]}' data-name='venue'></i></span></td>";
-                                echo "</tr>";
-                            } else {
-                                echo "<tr><td colspan='6'>No records found</td></tr>";
-                            }
-
+    foreach ($result as $row) {
+        echo "<tr id='rowvenue{$row["Id"]}'>";
+        echo "<td>" . $row["className"] . "</td>";
+        echo "<td>" . $row["facultyCode"] . "</td>";
+        echo "<td>" . $row["currentStatus"] . "</td>";
+        echo "<td>" . $row["capacity"] . "</td>";
+        echo "<td>" . $row["classification"] . "</td>";
+        echo "<td><span><i class='ri-delete-bin-line delete' data-id='{$row["Id"]}' data-name='venue'></i></span></td>";
+        echo "</tr>";
+    }
+} else {
+    echo "<tr><td colspan='6'>No records found</td></tr>";
+}
                             ?>
                         </tbody>
                     </table>
@@ -236,6 +236,22 @@ if (isset($_POST["addVenue"])) {
                 overlay.style.display = 'none';
                 document.body.style.overflow = 'auto';
 
+            });
+        });
+
+        document.getElementById('statusFilter').addEventListener('change', function () {
+            const selected = this.value;
+            const cards = document.querySelectorAll('.room--card');
+
+            cards.forEach(card => {
+                const status = card.getAttribute('data-status');
+                if (!selected || selected === '') {
+                    card.style.display = 'block';
+                } else if (status === selected) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
             });
         });
     </script>
