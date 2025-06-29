@@ -75,232 +75,287 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Student Sign Up</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="resources/images/logo/attnlg.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        body {
-            margin: 0;
-            background: linear-gradient(135deg, rgb(242, 242, 243), #764ba2);
-            font-family: 'Inter', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" href="resources/images/logo/attnlg.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
 
-        .signup-container {
-            background: #fff;
-            padding: 40px 30px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 500px;
-        }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffffff, #667eea);
+      padding: 1rem;
+    }
 
-        h2 {
-            text-align: center;
-            margin-bottom: 25px;
-            color: #333;
-        }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      color: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 100%;
+      max-width: 500px;
+    }
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-        }
+    h2 {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #111827;
+    }
 
-        input:focus, select:focus {
-            border-color: #667eea;
-            outline: none;
-        }
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.6);
+      transition: 0.3s;
+      color: #111827;
+    }
 
-        .btn-submit {
-            width: 100%;
-            background: #667eea;
-            color: #fff;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            margin-top: 20px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
+    input:focus,
+    select:focus {
+      border-color: #6366f1;
+      background: #fff;
+      outline: none;
+    }
 
-        .btn-submit:hover {
-            background: #556cd6;
-        }
+    .btn-submit {
+      width: 100%;
+      margin-top: 25px;
+      background: #4f46e5;
+      color: #fff;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
 
-        .message {
-            background: #eaf6ea;
-            border: 1px solid #3cb371;
-            color: #2f6627;
-            padding: 10px 15px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            text-align: center;
-        }
+    .btn-submit:hover {
+      background: #3730a3;
+    }
 
-        .error-text {
-            color: red;
-            font-size: 13px;
-            margin-top: -5px;
-            margin-bottom: 10px;
-            display: none;
-        }
+    .image-box {
+      margin-top: 25px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border 0.3s ease;
+    }
 
-        .image-box, #camera-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            gap: 10px;
-            border: 2px dashed #bbb;
-            border-radius: 8px;
-            padding: 20px;
-            cursor: pointer;
-            margin: 20px 0;
-        }
+    .image-box:hover {
+      border-color: #6366f1;
+    }
 
-        #multiple-images {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+    .image-box img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
 
-        #multiple-images img {
-            width: 60px;
-            height: 60px;
-            object-fit: cover;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-        }
-    </style>
+    #camera-wrapper {
+      margin-top: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    #multiple-images {
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 15px;
+      gap: 8px;
+    }
+
+    #multiple-images img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    .message {
+      padding: 12px 16px;
+      background-color: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .error-text {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .back-to-login {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: #111827;
+    }
+
+    .back-to-login a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .back-to-login a:hover {
+      color: #4338ca;
+    }
+  </style>
 </head>
 <body>
-<div class="signup-container">
+  <div class="glass-card">
     <?php if (isset($_SESSION['message'])): ?>
-        <div class="message <?= $_SESSION['message_type'] ?? '' ?>">
-            <?= $_SESSION['message']; unset($_SESSION['message'], $_SESSION['message_type']); ?>
-        </div>
+      <div class="message <?= $_SESSION['message_type'] ?? '' ?>">
+        <?= $_SESSION['message']; unset($_SESSION['message'], $_SESSION['message_type']); ?>
+      </div>
     <?php endif; ?>
 
     <form method="POST" id="signupForm">
-        <h2>Create Your Account</h2>
+      <h2>Create Your Account</h2>
 
-        <input type="text" name="firstName" placeholder="First Name" required>
-        <input type="text" name="lastName" placeholder="Last Name" required>
-        <input type="email" name="email" placeholder="Email Address" required>
-        <input type="password" name="password" placeholder="Create Password" required>
-        <input type="text" name="registrationNumber" id="registrationNumber" placeholder="Registration Number" required>
-        <p id="error" class="error-text">Invalid characters in registration number.</p>
+      <input type="text" name="firstName" placeholder="First Name" required>
+      <input type="text" name="lastName" placeholder="Last Name" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="password" name="password" placeholder="Create Password" required>
+      <input type="text" name="registrationNumber" id="registrationNumber" placeholder="Registration Number" required>
+      <p id="error" class="error-text">Invalid characters in registration number.</p>
 
-        <select required name="faculty">
-            <option value="" selected>Select Faculty</option>
-            <?php
-            $facultyNames = getFacultyNames();
-            foreach ($facultyNames as $faculty) {
-                echo '<option value="' . $faculty["facultyCode"] . '">' . $faculty["facultyName"] . '</option>';
-            }
-            ?>
-        </select>
+      <select required name="faculty">
+        <option value="" selected>Select Faculty</option>
+        <?php
+        $facultyNames = getFacultyNames();
+        foreach ($facultyNames as $faculty) {
+          echo '<option value="' . $faculty["facultyCode"] . '">' . $faculty["facultyName"] . '</option>';
+        }
+        ?>
+      </select>
 
-        <select required name="course">
-            <option value="" selected>Select Course</option>
-            <?php
-            $courseNames = getCourseNames();
-            foreach ($courseNames as $course) {
-                echo '<option value="' . $course["courseCode"] . '">' . $course["name"] . '</option>';
-            }
-            ?>
-        </select>
+      <select required name="course">
+        <option value="" selected>Select Course</option>
+        <?php
+        $courseNames = getCourseNames();
+        foreach ($courseNames as $course) {
+          echo '<option value="' . $course["courseCode"] . '">' . $course["name"] . '</option>';
+        }
+        ?>
+      </select>
 
-        <h3>Take 5 Face Images</h3>
+      <h3>Take 5 Face Images</h3>
 
-        <div class="image-box" onclick="startCamera()">
-            <img src="resources/images/default.png" alt="Tap to Start Camera">
-            <small>Click to activate camera</small>
-        </div>
+      <div class="image-box" onclick="startCamera()">
+        <img src="resources/images/default.png" alt="Tap to Start Camera">
+        <small>Click to activate camera</small>
+      </div>
 
-        <div id="camera-wrapper" style="display: none;">
-            <video id="camera" width="100%" autoplay playsinline></video>
-            <button type="button" onclick="captureImage()" class="btn-submit">Capture</button>
-        </div>
+      <div id="camera-wrapper">
+        <video id="camera" width="100%" autoplay playsinline></video>
+        <button type="button" onclick="captureImage()" class="btn-submit">Capture</button>
+      </div>
 
-        <div id="multiple-images"></div>
+      <div id="multiple-images"></div>
 
-        <input type="hidden" name="capturedImage1">
-        <input type="hidden" name="capturedImage2">
-        <input type="hidden" name="capturedImage3">
-        <input type="hidden" name="capturedImage4">
-        <input type="hidden" name="capturedImage5">
+      <input type="hidden" name="capturedImage1">
+      <input type="hidden" name="capturedImage2">
+      <input type="hidden" name="capturedImage3">
+      <input type="hidden" name="capturedImage4">
+      <input type="hidden" name="capturedImage5">
 
-        <button type="submit" class="btn-submit">Sign Up</button>
+      <button type="submit" class="btn-submit">Sign Up</button>
+      <p class="back-to-login">
+        Already have an account? <a href="login.php">Log In</a>
+      </p>
     </form>
-</div>
+  </div>
 
-<script>
-const registrationNumberInput = document.getElementById('registrationNumber');
-const errorMessage = document.getElementById('error');
-const invalidCharacters = /[\\/:*?"<>|]/g;
+  <script>
+    const registrationNumberInput = document.getElementById('registrationNumber');
+    const errorMessage = document.getElementById('error');
+    const invalidCharacters = /[\\/:*?"<>|]/g;
 
-registrationNumberInput.addEventListener('input', () => {
-    const originalValue = registrationNumberInput.value;
-    const sanitizedValue = originalValue.replace(invalidCharacters, '');
+    registrationNumberInput.addEventListener('input', () => {
+      const originalValue = registrationNumberInput.value;
+      const sanitizedValue = originalValue.replace(invalidCharacters, '');
 
-    if (originalValue !== sanitizedValue) {
+      if (originalValue !== sanitizedValue) {
         errorMessage.style.display = 'inline';
         errorMessage.textContent = 'Invalid characters removed.';
-    } else {
+      } else {
         errorMessage.style.display = 'none';
-    }
+      }
 
-    registrationNumberInput.value = sanitizedValue;
-});
+      registrationNumberInput.value = sanitizedValue;
+    });
 
-let capturedCount = 0;
+    let capturedCount = 0;
 
-function startCamera() {
-    const video = document.getElementById('camera');
-    const wrapper = document.getElementById('camera-wrapper');
+    function startCamera() {
+      const video = document.getElementById('camera');
+      const wrapper = document.getElementById('camera-wrapper');
 
-    navigator.mediaDevices.getUserMedia({ video: true })
+      navigator.mediaDevices.getUserMedia({ video: true })
         .then(stream => {
-            video.srcObject = stream;
-            wrapper.style.display = 'flex';
+          video.srcObject = stream;
+          wrapper.style.display = 'flex';
         })
         .catch(err => alert("Camera access denied: " + err));
-}
-
-function captureImage() {
-    if (capturedCount >= 5) {
-        alert("You’ve already captured 5 images.");
-        return;
     }
 
-    const video = document.getElementById('camera');
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0);
+    function captureImage() {
+      if (capturedCount >= 5) {
+        alert("You’ve already captured 5 images.");
+        return;
+      }
 
-    const imageData = canvas.toDataURL('image/png');
+      const video = document.getElementById('camera');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
 
-    const img = document.createElement('img');
-    img.src = imageData;
-    document.getElementById('multiple-images').appendChild(img);
+      const imageData = canvas.toDataURL('image/png');
 
-    document.querySelector(`input[name="capturedImage${capturedCount + 1}"]`).value = imageData;
+      const img = document.createElement('img');
+      img.src = imageData;
+      document.getElementById('multiple-images').appendChild(img);
 
-    capturedCount++;
-}
-</script>
+      document.querySelector(`input[name="capturedImage${capturedCount + 1}"]`).value = imageData;
+
+      capturedCount++;
+    }
+  </script>
 </body>
 </html>

@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . "/../../../database/database_connection.php";
-
+require_once 'database_connection.php';
 $status = $_GET['status'] ?? '';
 $message = $_GET['message'] ?? '';
 
@@ -20,7 +19,7 @@ $courses = $pdo->query("SELECT Id, name, courseCode FROM tblcourse ORDER BY name
     </div>
   <?php endif; ?>
 
-  <form id="regForm" action="processreg.php" method="post">
+  <form action="processreg.php" method="post">
     <label class="block mb-2 font-medium">Select Course</label>
     <select name="course_id" id="course_id" class="w-full border rounded px-3 py-2" required>
       <option value="">-- Select Course --</option>
@@ -46,10 +45,6 @@ document.getElementById('course_id').addEventListener('change', function () {
     fetch(`fetch.php?course_id=${courseId}`)
       .then(res => res.json())
       .then(units => {
-        if (units.length === 0) {
-          container.innerHTML = '<p class="text-gray-500">No units available for this course.</p>';
-          return;
-        }
         container.innerHTML = units.map(u => `
           <label class="block mb-2">
             <input type="checkbox" name="unit_codes[]" value="${u.unitCode}" class="mr-2"> ${u.unitCode} – ${u.name}

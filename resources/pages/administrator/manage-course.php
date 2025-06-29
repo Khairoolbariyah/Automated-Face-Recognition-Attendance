@@ -171,6 +171,7 @@ if (isset($_POST["addFaculty"])) {
                                 <th>Faculty</th>
                                 <th>Total Units</th>
                                 <th>Total Students</th>
+                               <th>Total Lectures</th>
                                 <th>Date Created</th>
                                 <th>Action</th>
                             </tr>
@@ -184,11 +185,13 @@ if (isset($_POST["addFaculty"])) {
                         c.Id AS Id,
                         COUNT(u.Id) AS total_units,
                         COUNT(DISTINCT s.Id) AS total_students,
+                        COUNT(DISTINCT cr.Id) AS total_lectures,
                         c.dateCreated AS date_created
                         FROM tblcourse c
                         LEFT JOIN tblunit u ON c.Id = u.courseID
                         LEFT JOIN tblstudents s ON c.courseCode = s.courseCode
                         LEFT JOIN tblfaculty f on c.facultyID=f.Id
+                        LEFT JOIN tblcourseregistration cr ON cr.course_id = c.Id
                         GROUP BY c.Id";
 
                             $result = fetch($sql);
@@ -200,6 +203,7 @@ if (isset($_POST["addFaculty"])) {
                                     echo "<td>" . $row["faculty_name"] . "</td>";
                                     echo "<td>" . $row["total_units"] . "</td>";
                                     echo "<td>" . $row["total_students"] . "</td>";
+                                    echo "<td>" . $row["total_lectures"] . "</td>";
                                     echo "<td>" . $row["date_created"] . "</td>";
                                     echo "<td><span><i class='ri-delete-bin-line delete'data-id='{$row["Id"]}' data-name='course'></i></span></td>";
                                     echo "</tr>";
