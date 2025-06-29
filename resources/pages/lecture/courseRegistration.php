@@ -35,22 +35,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $venues = $_POST['lecture_venue'];
        // $s_venues = $_POST['specific_venue'];
         $dates = $_POST['lecture_date'];
-
+        $startTimes = $_POST['start_time'];
+        $endTimes = $_POST['end_time'];
 
         $stmt = $conn->prepare("INSERT INTO tblcourseregistration 
+<<<<<<< HEAD
             (session_name, course_id, unit_code, unit_name, lecture_title, lecturer_name, lecture_venue, lecture_date) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 
         if ($stmt) {
             $stmt->bind_param("ssssssss", $session, $program_id, $course_code, $course_name, $title, $lecturer, $venue, $date);
+=======
+            (session_name, course_id, unit_code, unit_name, lecture_title, lecturer_name, lecture_venue, specific_venue, lecture_date, start_time, end_time) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+
+        if ($stmt) {
+            $stmt->bind_param("sssssssssss", $session, $program_id, $course_code, $course_name, $title, $lecturer, $venue, $specificVenue, $date, $startTime, $endTime);
+>>>>>>> e760757d967a5b2d44f5d2209591eeff6b6ae8bc
 
             $success = true;
             foreach ($titles as $i => $title) {
                 $lecturer = $lecturers[$i];
                 $venue = $venues[$i];
+<<<<<<< HEAD
                 //$specificVenue = $s_venues[$i];
                 //$date = $dates[$i];
                 $date = date("Y-m-d H:i:s", strtotime($dates[$i]));
+=======
+                $specificVenue = $s_venues[$i];
+                $date = $dates[$i];
+                $startTime = $startTimes[$i];
+                $endTime = $endTimes[$i];
+
+>>>>>>> e760757d967a5b2d44f5d2209591eeff6b6ae8bc
                 if (!$stmt->execute()) {
                     $success = false;
                     break;
@@ -80,20 +97,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 
-
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link href="resources/images/logo/attnlg.png" rel="icon">
-    <title>lecture Dashboard</title>
-    <link rel="stylesheet" href="resources/assets/css/styles.css">
-    <script defer src="resources/assets/javascript/face_logics/face-api.min.js"></script>
-
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css" rel="stylesheet">
     <title>Course Registration</title>
+    <link rel="stylesheet" href="resources/assets/css/styles.css">
     <style>
         body { font-family: Arial; background: #f2f2f2; padding: 20px; }
         .container { background: #fff; padding: 20px; max-width: 600px; margin: auto; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
@@ -102,14 +111,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
         button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
         button:hover { background: #0056b3; }
+        hr { margin: 20px 0; }
     </style>
 </head>
 <body>
-<?php include 'includes/topbar.php'; ?>
-    <section class="main">
-        <?php include 'includes/sidebar.php'; ?>
 
-        
+<?php include 'includes/topbar.php'; ?>
+<section class="main">
+<?php include 'includes/sidebar.php'; ?>
+
 <div class="container">
     <h2>Course Registration</h2>
     <form method="post">
@@ -130,21 +140,48 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <div class="form-group"><label>Course ID</label></div>
         <select name="course_id" required>
-    <option value="">Select Course</option>
-    <?php
-    $result = $conn->query("SELECT Id, name FROM tblcourse");
-    while ($row = $result->fetch_assoc()) {
-        echo "<option value='{$row["Id"]}'>{$row["name"]}</option>";
-    }
-    ?>
-</select>
+            <option value="">Select Course</option>
+            <?php
+            $result = $conn->query("SELECT Id, name FROM tblcourse");
+            while ($row = $result->fetch_assoc()) {
+                echo "<option value='{$row["Id"]}'>{$row["name"]}</option>";
+            }
+            ?>
+        </select>
 
+<<<<<<< HEAD
         <div class="form-group"><label>Unit Code</label>
             <input type="text" name="unit_code" placeholder="Unit Code">
         </div>
 
         <div class="form-group"><label>Unit Name</label>
             <input type="text" name="unit_name" placeholder="Unit Name">
+=======
+        <div class="form-group">
+            <label>Unit Code</label>
+            <select name="unit_code" required>
+                <option value="">Select Unit Code</option>
+                <?php
+                $result = $conn->query("SELECT unitCode, name FROM tblunit");
+                while ($row = $result->fetch_assoc()) {
+                    echo "<option value='{$row["unitCode"]}'>{$row["unitCode"]} - {$row["name"]}</option>";
+                }
+                ?>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Unit Name</label>
+            <select name="unit_name" required>
+                <option value="">Select Unit Name</option>
+                <?php
+                $result = $conn->query("SELECT name FROM tblunit");
+                while ($row = $result->fetch_assoc()) {
+                    echo "<option value='{$row["name"]}'>{$row["name"]}</option>";
+                }
+                ?>
+            </select>
+>>>>>>> e760757d967a5b2d44f5d2209591eeff6b6ae8bc
         </div>
 
         <!-- Dynamic Lecture Section -->
@@ -170,30 +207,35 @@ function addLecture() {
         <div class="form-group">
             <label>Lecturer Name</label>
             <select name="lecturer_name[]" required>
-                <option value="">Select Lecturer Name</option>
-                <?php
-                    $lecturers = fetch("SELECT Id, firstName, lastName FROM tbllecture");
-                    foreach ($lecturers as $lec) {
-                        echo "<option value='{$lec["Id"]}'>{$lec["firstName"]} {$lec["lastName"]}</option>";
-                    }
-                    ?>
+                <option value="">Select Lecturer</option>
+                <?= $lecturerOptions ?>
             </select>
         </div>
         <div class="form-group">
             <label>Lecture Venue</label>
             <select name="lecture_venue[]" required>
                 <option value="">Select Venue</option>
-                <?php
-                $venues = $conn->query("SELECT className FROM tblvenue");
-                while ($v = $venues->fetch_assoc()) {
-                    echo "<option value='{$v["className"]}'>{$v["className"]}</option>";
-                }
-                ?>
+                <?= $venueOptions ?>
             </select>
         </div>
+<<<<<<< HEAD
+=======
+        <div class="form-group">
+            <label>Specific Venue</label>
+            <input type="text" name="specific_venue[]" required>
+        </div>
+>>>>>>> e760757d967a5b2d44f5d2209591eeff6b6ae8bc
         <div class="form-group">
             <label>Lecture Date</label>
             <input type="datetime-local" name="lecture_date[]" required>
+        </div>
+        <div class="form-group">
+            <label>Start Time</label>
+            <input type="time" name="start_time[]" required>
+        </div>
+        <div class="form-group">
+            <label>End Time</label>
+            <input type="time" name="end_time[]" required>
         </div>
         <button type="button" onclick="this.parentElement.remove()">Remove</button>
         <hr>
@@ -202,6 +244,5 @@ function addLecture() {
 }
 </script>
 
-
 </body>
-</html> 
+</html>
