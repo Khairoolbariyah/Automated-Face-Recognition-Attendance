@@ -1,16 +1,20 @@
 <?php
 require_once __DIR__ . "/../../../database/database_connection.php";
 
-$courseId = $_GET['course_id'] ?? '';
+$course_id = $_GET['course_id'] ?? '';
 
-if (!$courseId) {
+if (!$course_id) {
     echo json_encode([]);
-    exit;
+    exit();
 }
 
-$stmt = $pdo->prepare("SELECT unitCode, name FROM tblunit WHERE courseID = ?");
-$stmt->execute([$courseId]);
+// Fetch distinct unit codes and names registered under the course
+$stmt = $pdo->prepare("
+    SELECT DISTINCT unit_code AS unitCode, unit_name AS name
+    FROM tblcourseregistration
+    WHERE course_id = ?
+");
+$stmt->execute([$course_id]);
 $units = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-header('Content-Type: application/json');
 echo json_encode($units);

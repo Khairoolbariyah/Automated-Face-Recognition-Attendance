@@ -4,7 +4,7 @@ require_once __DIR__ . "/../../../database/database_connection.php";
 $status = $_GET['status'] ?? '';
 $message = $_GET['message'] ?? '';
 
-$courses = $pdo->query("SELECT Id, name FROM tblcourse ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
+$courses = $pdo->query("SELECT Id, name, courseCode FROM tblcourse ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <div class="p-6">
@@ -25,7 +25,7 @@ $courses = $pdo->query("SELECT Id, name FROM tblcourse ORDER BY name")->fetchAll
     <select name="course_id" id="course_id" class="w-full border rounded px-3 py-2" required>
       <option value="">-- Select Course --</option>
       <?php foreach ($courses as $course): ?>
-        <option value="<?= $course['Id'] ?>"><?= htmlspecialchars($course['name']) ?></option>
+        <option value="<?= $course['courseCode'] ?>"><?= htmlspecialchars($course['name']) ?></option>
       <?php endforeach; ?>
     </select>
 
@@ -36,7 +36,7 @@ $courses = $pdo->query("SELECT Id, name FROM tblcourse ORDER BY name")->fetchAll
 </div>
 
 <script>
-document.getElementById('course_id').addEventListener('change', function() {
+document.getElementById('course_id').addEventListener('change', function () {
   const courseId = this.value;
   const container = document.getElementById('units-container');
   container.innerHTML = '';
@@ -59,8 +59,7 @@ document.getElementById('course_id').addEventListener('change', function() {
   }
 });
 
-// Optional: prevent submit if no unit selected
-document.getElementById('regForm').addEventListener('submit', function(e) {
+document.getElementById('regForm').addEventListener('submit', function (e) {
   const checked = document.querySelectorAll('input[name="unit_codes[]"]:checked');
   if (checked.length === 0) {
     e.preventDefault();
