@@ -55,7 +55,7 @@ $profileImage = (!empty($profileImageName) && file_exists($fullPath))
       <input type="text" value="<?php echo $lecturer['firstName'] . ' ' . $lecturer['lastName'] ?>" readonly>
 
       <label>Email:</label>
-      <input type="email" value="<?php echo $lecturer['emailAddress'] ?>" readonly>
+      <input type="email" value="<?php echo $lecturer['email'] ?>" readonly>
 
       <label>No Telefon:</label>
       <input type="text" id="userPhone" value="<?php echo $lecturer['phoneNo'] ?>" readonly>

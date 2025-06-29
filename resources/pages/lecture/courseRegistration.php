@@ -9,7 +9,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Fetch lecturer and venue options--
+// Fetch lecturer and venue options
 $lecturerOptions = '';
 $result = $conn->query("SELECT Id, firstName, lastName FROM tbllecture");
 while ($row = $result->fetch_assoc()) {
@@ -33,29 +33,44 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $titles = $_POST['lecture_title'];
         $lecturers = $_POST['lecturer_name'];
         $venues = $_POST['lecture_venue'];
-        $s_venues = $_POST['specific_venue'];
+       // $s_venues = $_POST['specific_venue'];
         $dates = $_POST['lecture_date'];
 
 
         $stmt = $conn->prepare("INSERT INTO tblcourseregistration 
-            (session_name, course_id, unit_code, unit_name, lecture_title, lecturer_name, lecture_venue,specific_venue, lecture_date) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?,?)");
+            (session_name, course_id, unit_code, unit_name, lecture_title, lecturer_name, lecture_venue, lecture_date) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 
         if ($stmt) {
-            $stmt->bind_param("sssssssss", $session, $program_id, $course_code, $course_name, $title, $lecturer, $venue,$specificVenue, $date);
+            $stmt->bind_param("ssssssss", $session, $program_id, $course_code, $course_name, $title, $lecturer, $venue, $date);
 
             $success = true;
             foreach ($titles as $i => $title) {
                 $lecturer = $lecturers[$i];
                 $venue = $venues[$i];
-                $specificVenue = $s_venues[$i];
-                $date = $dates[$i];
+                //$specificVenue = $s_venues[$i];
+                //$date = $dates[$i];
+                $date = date("Y-m-d H:i:s", strtotime($dates[$i]));
                 if (!$stmt->execute()) {
                     $success = false;
                     break;
                 }
             }
-            $stmt->close();
+            $stmt->close(); 
+
+            // Insert unit into tblunit if not exists
+            $checkUnit = $conn->prepare("SELECT * FROM tblunit WHERE unitCode = ?");
+            $checkUnit->bind_param("s", $course_code);
+            $checkUnit->execute();
+            $result = $checkUnit->get_result();
+
+            if ($result->num_rows === 0) {
+                $insertUnit = $conn->prepare("INSERT INTO tblunit (name, unitCode, courseID, dateCreated) VALUES (?, ?, ?, ?)");
+                $today = date("Y-m-d");
+                $insertUnit->bind_param("ssis", $course_name, $course_code, $program_id, $today);
+                $insertUnit->execute();
+                $insertUnit->close();
+            }
             echo "<script>alert('" . ($success ? "Registration successful" : "Registration failed") . "');</script>";
         }
     } else {
@@ -125,27 +140,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </select>
 
         <div class="form-group"><label>Unit Code</label>
-            <select name="unit_code" required>
-                <option value="">Select Unit Code</option>
-                <?php
-                $result = $conn->query("SELECT unitCode, name FROM tblunit");
-                while ($row = $result->fetch_assoc()) {
-                    echo "<option value='{$row["unitCode"]}'>{$row["unitCode"]} - {$row["name"]}</option>";
-                }
-                ?>
-            </select>
+            <input type="text" name="unit_code" placeholder="Unit Code">
         </div>
 
         <div class="form-group"><label>Unit Name</label>
-            <select name="unit_name" required>
-                <option value="">Select Unit Name</option>
-                <?php
-                $result = $conn->query("SELECT name FROM tblunit");
-                while ($row = $result->fetch_assoc()) {
-                    echo "<option value='{$row["name"]}'>{$row["name"]}</option>";
-                }
-                ?>
-            </select>
+            <input type="text" name="unit_name" placeholder="Unit Name">
         </div>
 
         <!-- Dynamic Lecture Section -->
@@ -192,13 +191,9 @@ function addLecture() {
                 ?>
             </select>
         </div>
-       <div class="form-group">
-            <label>Specific Venue</label>
-            <input type="text" name="specific_venue[]" required>
-        </div>
         <div class="form-group">
             <label>Lecture Date</label>
-            <input type="date" name="lecture_date[]" required>
+            <input type="datetime-local" name="lecture_date[]" required>
         </div>
         <button type="button" onclick="this.parentElement.remove()">Remove</button>
         <hr>

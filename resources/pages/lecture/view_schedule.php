@@ -86,7 +86,7 @@ if (isset($_POST['deleteSchedule'])) {
         </div>
 
         <div class="formDiv--" id="form" style="display:none;">
-        <form method="POST" action="?request_site=manage_schedule" name="addSchedule">
+        <form method="POST" action="?request_site=view_schedule" name="addSchedule">
                 <div style="display:flex; justify-content:space-between;">
                     <div class="form-title"><p>Add Schedule</p></div>
                     <div><span class="close">&times;</span></div>
@@ -161,9 +161,10 @@ document.addEventListener('DOMContentLoaded', function () {
             $unitColors = [];
             $colorIndex = 0;
 
-            $sql = "SELECT s.*, l.firstName, l.lastName, u.name AS unitName FROM tblschedule s 
+            $sql = "SELECT s.*, l.firstName, l.lastName, u.name AS unitName, v.className AS venueName FROM tblschedule s 
                     JOIN tbllecture l ON s.lecturerId = l.Id 
-                    JOIN tblunit u ON s.unitCode = u.unitCode";
+                    JOIN tblunit u ON s.unitCode = u.unitCode
+                    JOIN tblvenue v ON s.venueId = v.Id";
             $scheduleData = fetch($sql);
             foreach ($scheduleData as $row) {
                 $unitCode = $row['unitCode'];
@@ -173,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 $eventColor = $unitColors[$unitCode];
 
-                $title = $unitCode . " - " . $row['unitName'] . " (" . $row['firstName'] . " " . $row['lastName'] . ")";
+                $title = $unitCode . " - " . $row['unitName'] . " (" . $row['firstName'] . " " . $row['lastName'] . "){$row['venueName']}";
                 $day = ucfirst(strtolower(trim($row['dayOfWeek'])));
                 $dayIndex = $dayMap[$day] ?? null;
                 if ($dayIndex !== null) {

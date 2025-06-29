@@ -82,49 +82,53 @@ function display_error($error, $is_main = false)
 
 <body>
 
-    <div class="container" id="signIn">
-        <h1 class="form-title">Sign In</h1>
-        <?php
-        display_error('login', true);
-        ?>
-        <form method="POST" action="">
-            <div class="input-group">
-                <i class="fas fa-times"></i>
+    <div class="login-wrapper">
+    <div class="glass-card">
+        <div class="login-header">
+            <img src="resources/images/logo/attnlg.png" alt="Logo" />
+            <h1>Smart Attendance</h1>
+            <p class="tagline">Secure Portal Login</p>
+        </div>
 
-                <select name="user_type" id="" required>
+        <?php display_error('login', true); ?>
+
+        <form method="POST">
+            <div class="input-group">
+                <i class="fas fa-user-tag"></i>
+                <select name="user_type" required>
                     <option value="">Select User</option>
                     <option value="student">Student</option>
                     <option value="lecture">Lecture</option>
                     <option value="administrator">Admin</option>
                 </select>
             </div>
+
             <div class="input-group">
                 <i class="fas fa-envelope"></i>
-                <input type="email" name="email" id="email" placeholder="Email" required>
-                <?php
-                display_error('email');
-                ?>
+                <input type="email" name="email" placeholder="Email" required>
+                <?php display_error('email'); ?>
             </div>
+
             <div class="input-group password">
                 <i class="fas fa-lock"></i>
                 <input type="password" name="password" id="password" placeholder="Password" required>
-                <i id="eye" class="fa fa-eye"></i>
-                <?php
-                display_error('password')
-                ?>
+                <i id="eye" class="fas fa-eye"></i>
+                <?php display_error('password'); ?>
             </div>
-            <p class="recover">
-                <a href="index.php?request_site=auth/forgot_password">Recover Password</a>
-            </p>
-            <input type="submit" class="btn" value="Sign In" name="login">
+
+            <div class="recover">
+                <a href="index.php?request_site=auth/forgot_password">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn" name="login">Login</button>
 
             <p class="signup-link">
-                Don't have an account?
-                <a href="index.php?request_site=signup_select">Sign up</a>
+                Don't have an account? <a href="index.php?request_site=signup_select">Sign up here</a>
             </p>
-
         </form>
     </div>
+</div>
+
     <script src="resources/assets/javascript/script.js"></script>
 </body>
 
