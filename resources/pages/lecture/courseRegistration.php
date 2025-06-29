@@ -9,7 +9,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Fetch lecturer and venue options
+// Fetch lecturer and venue options--
 $lecturerOptions = '';
 $result = $conn->query("SELECT Id, firstName, lastName FROM tbllecture");
 while ($row = $result->fetch_assoc()) {

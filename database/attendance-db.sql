@@ -100,7 +100,7 @@ CREATE TABLE `tblcourse` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `tblcourse`
+-- Dumping data for table `tblcourse`--
 --
 
 INSERT INTO `tblcourse` (`Id`, `name`, `facultyID`, `dateCreated`, `courseCode`, `durationYears`) VALUES
