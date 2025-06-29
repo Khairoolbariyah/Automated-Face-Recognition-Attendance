@@ -9,7 +9,7 @@ if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'student') {
     exit();
 }
 
-$studentName = $_SESSION['user']['name'] ?? "John Smith";
+$studentName = $_SESSION['name'] ?? "John Smith";
 $studentUsername = strtolower(str_replace(" ", "", $studentName));
 $initials = implode('', array_map(fn($n) => $n[0], explode(" ", $studentName)));
 
@@ -120,7 +120,7 @@ $activePage = $_GET['request_site'] ?? 'home';
         <!-- Main content is handled by index.php's require system -->
         <main class="main-content px-6 py-4">
             <h2 class="text-2xl font-semibold text-gray-800">Welcome back, <?= htmlspecialchars($studentName); ?>!</h2>
-            
+            <p class="text-gray-600 mt-2">Use the sidebar to navigate through your dashboard.</p>
         </main>
     </div>
 </body>

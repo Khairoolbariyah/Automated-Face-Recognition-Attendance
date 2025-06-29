@@ -1,8 +1,7 @@
 <?php
 require_once 'database_connection.php';
-$student_id = $_SESSION['user']['id'] ?? 0;
-$studentName = $_SESSION['user']['name'] ?? "Student";
-
+$student_id = $_SESSION['user_id'] ?? 0;
+$studentName = $_SESSION['name'] ?? "Student";
 
 $sql = "
   SELECT u.unitCode, u.name AS unit_name
