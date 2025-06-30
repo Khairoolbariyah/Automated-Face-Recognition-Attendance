@@ -108,13 +108,20 @@ function total_rows($tablename)
     echo $total_rows;
 }
 
-function fetch($sql)
+function fetch($sql, $params = [])
 {
     global $pdo;
-    $stmt = $pdo->query($sql);
-    $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    return $result;
+
+    if (!empty($params)) {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } else {
+        $stmt = $pdo->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
+
 
 
 function fetchStudentRecordsFromDatabase($courseCode, $unitCode)
