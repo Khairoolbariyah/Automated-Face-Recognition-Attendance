@@ -6,59 +6,23 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Add schedule
-if (isset($_POST["addSchedule"])) {
-    $unitCode = htmlspecialchars(trim($_POST["unitCode"]));
-    $venueId = intval($_POST["venueId"]);
-    $dayOfWeek = htmlspecialchars(trim($_POST["dayOfWeek"]));
-    $startTime = $_POST["startTime"];
-    $endTime = $_POST["endTime"];
-    $lecturerId = intval($_POST["lecturerId"]);
-
-    if ($unitCode && $venueId && $dayOfWeek && $startTime && $endTime && $lecturerId) {
-        try {
-            $query = $pdo->prepare("INSERT INTO tblschedule (unitCode, venueId, dayOfWeek, startTime, endTime, lecturerId) VALUES (:unitCode, :venueId, :dayOfWeek, :startTime, :endTime, :lecturerId)");
-            $query->execute([
-                ':unitCode' => $unitCode,
-                ':venueId' => $venueId,
-                ':dayOfWeek' => $dayOfWeek,
-                ':startTime' => $startTime,
-                ':endTime' => $endTime,
-                ':lecturerId' => $lecturerId
-            ]);
-            $_SESSION['message'] = "Schedule Added Successfully";
-            header("Location: ?request_site=manage_schedule");
-            exit();
-        } catch (PDOException $e) {
-            $_SESSION['message'] = "Error: " . $e->getMessage();
-        }
-    } else {
-        $_SESSION['message'] = "Please fill all fields.";
-    }
+$loggedInUser = $_SESSION['user'] ?? null;
+if (!$loggedInUser || $loggedInUser['role'] !== 'lecture') {
+    echo "<script>alert('Access denied. Only lecturers can view this page.'); window.location.href = 'home';</script>";
+    exit();
 }
 
-// Delete schedule
-if (isset($_POST['deleteSchedule'])) {
-    $scheduleId = intval($_POST['scheduleId']);
-    try {
-        $pdo->prepare("DELETE FROM tblschedule WHERE Id = :id")->execute([':id' => $scheduleId]);
-        $_SESSION['message'] = "Schedule Deleted Successfully";
-        header("Location: ?request_site=manage_schedule");
-        exit();
-    } catch (PDOException $e) {
-        $_SESSION['message'] = "Error: " . $e->getMessage();
-    }
-}
+$lecturerId = $loggedInUser['id'];
+
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>AMS - Schedule</title>
+    <title>Lecturer Schedule</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="../../images/logo/attnlg.png" rel="icon">
     <link rel="stylesheet" href="resources/assets/css/admin_styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
@@ -71,68 +35,11 @@ if (isset($_POST['deleteSchedule'])) {
     </style>
 </head>
 <body>
-<?php include __DIR__ . "/includes/topbar.php"; ?>
+<?php include __DIR__. "/includes/topbar.php"; ?>
 <section class="main">
-    <?php include __DIR__ . "/includes/sidebar.php"; ?>
+<?php include __DIR__. "/includes/sidebar.php"; ?>
     <div class="main--content">
-        <div id="overlay"></div>
-        <?php showMessage(); ?>
-        <div class="table-container">
-            <div class="title" id="showButton">
-                <h2 class="section--title">Weekly Schedule (Calendar View)</h2>
-                <button class="add"><i class="ri-add-line"></i>Add Schedule</button>
-            </div>
-            <div id="calendar"></div>
-        </div>
-
-        <div class="formDiv--" id="form" style="display:none;">
-        <form method="POST" action="?request_site=view_schedule" name="addSchedule">
-                <div style="display:flex; justify-content:space-between;">
-                    <div class="form-title"><p>Add Schedule</p></div>
-                    <div><span class="close">&times;</span></div>
-                </div>
-                <select name="unitCode" required>
-                    <option value="">Select Unit</option>
-                    <?php
-                    $units = fetch("SELECT unitCode, name FROM tblunit");
-                    foreach ($units as $unit) {
-                        echo "<option value='{$unit["unitCode"]}'>{$unit["unitCode"]} - {$unit["name"]}</option>";
-                    }
-                    ?>
-                </select>
-                <select name="lecturerId" required>
-                    <option value="">Select Lecturer</option>
-                    <?php
-                    $lecturers = fetch("SELECT Id, firstName, lastName FROM tbllecture");
-                    foreach ($lecturers as $lec) {
-                        echo "<option value='{$lec["Id"]}'>{$lec["firstName"]} {$lec["lastName"]}</option>";
-                    }
-                    ?>
-                </select>
-                <select name="venueId" required>
-                    <option value="">Select Venue</option>
-                    <?php
-                    $venues = fetch("SELECT Id, className FROM tblvenue");
-                    foreach ($venues as $v) {
-                        echo "<option value='{$v["Id"]}'>{$v["className"]}</option>";
-                    }
-                    ?>
-                </select>
-                <select name="dayOfWeek" required>
-                    <option value="">Select Day</option>
-                    <option value="Monday">Monday</option>
-                    <option value="Tuesday">Tuesday</option>
-                    <option value="Wednesday">Wednesday</option>
-                    <option value="Thursday">Thursday</option>
-                    <option value="Friday">Friday</option>
-                    <option value="Saturday">Saturday</option>
-                    <option value="Sunday">Sunday</option>
-                </select>
-                <input type="time" name="startTime" required>
-                <input type="time" name="endTime" required>
-                <input type="submit" name="addSchedule" value="Save Schedule" class="submit">
-            </form>
-        </div>
+        <div id="calendar"></div>
     </div>
 </section>
 
@@ -164,8 +71,12 @@ document.addEventListener('DOMContentLoaded', function () {
             $sql = "SELECT s.*, l.firstName, l.lastName, u.name AS unitName, v.className AS venueName FROM tblschedule s 
                     JOIN tbllecture l ON s.lecturerId = l.Id 
                     JOIN tblunit u ON s.unitCode = u.unitCode
-                    JOIN tblvenue v ON s.venueId = v.Id";
-            $scheduleData = fetch($sql);
+                    JOIN tblvenue v ON s.venueId = v.Id
+                    WHERE s.lecturerId = :lecturerId";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['lecturerId' => $lecturerId]);
+            $scheduleData = $stmt->fetchAll();
+
             foreach ($scheduleData as $row) {
                 $unitCode = $row['unitCode'];
                 if (!isset($unitColors[$unitCode])) {
@@ -174,40 +85,27 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 $eventColor = $unitColors[$unitCode];
 
-                $title = $unitCode . " - " . $row['unitName'] . " (" . $row['firstName'] . " " . $row['lastName'] . "){$row['venueName']}";
+                $title = $unitCode . " - " . $row['unitName'] . " (" . $row['firstName'] . " " . $row['lastName'] . ") @ " . $row['venueName'];
                 $day = ucfirst(strtolower(trim($row['dayOfWeek'])));
                 $dayIndex = $dayMap[$day] ?? null;
                 if ($dayIndex !== null) {
-                    echo "{
-                        id: '{$row["Id"]}',
-                        title: \"" . addslashes($title) . "\",
-                        daysOfWeek: [\"$dayIndex\"],
-                        startTime: \"{$row['startTime']}\",
-                        endTime: \"{$row['endTime']}\",
-                        backgroundColor: '$eventColor',
-                        borderColor: '$eventColor',
-                        display: 'block'
-                    },";
+                    echo "{\n" .
+                         "  id: '" . $row["Id"] . "',\n" .
+                         "  title: '" . addslashes($title) . "',\n" .
+                         "  daysOfWeek: [" . $dayIndex . "],\n" .
+                         "  startTime: '" . $row['startTime'] . "',\n" .
+                         "  endTime: '" . $row['endTime'] . "',\n" .
+                         "  backgroundColor: '" . $eventColor . "',\n" .
+                         "  borderColor: '" . $eventColor . "',\n" .
+                         "  display: 'block'\n" .
+                         "},\n";
                 }
             }
             ?>
-        ],
-        eventClick: function(info) {
-            if (confirm("Delete this schedule?")) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = '?request_site=manage_schedule';
-                form.innerHTML = `<input type="hidden" name="scheduleId" value="${info.event.id}">
-                                  <input type="hidden" name="deleteSchedule" value="1">`;
-                document.body.appendChild(form);
-                form.submit();
-            }
-        }
+        ]
     });
     calendar.render();
 });
 </script>
-
-<?php js_asset(["admin_functions", "active_link", "script"]); ?>
 </body>
 </html>

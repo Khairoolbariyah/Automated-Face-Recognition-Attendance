@@ -116,9 +116,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </div>
     </section>
-    <script>
+   <script>
 
-    </script>
+
+</script>
+
 
     <?php js_asset(["active_link", 'face_logics/script']) ?>
 

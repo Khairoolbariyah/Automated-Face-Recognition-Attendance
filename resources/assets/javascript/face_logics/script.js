@@ -249,21 +249,100 @@ document.getElementById("endAttendance").addEventListener("click", function () {
   videoContainer.style.display = "none";
   stopWebcam();
 });
+
+function addLecture() {
+    const container = document.createElement("div");
+    container.classList.add("lecture-entry");
+
+    container.innerHTML = `...`; // keep your existing form fields here
+
+    document.getElementById("lecture-section").appendChild(container);
+
+    const venueInput = container.querySelector("select[name='lecture_venue[]']");
+    const dateInput = container.querySelector("input[name='lecture_date[]']");
+    const startInput = container.querySelector("input[name='start_time[]']");
+    const endInput = container.querySelector("input[name='end_time[]']");
+
+    const validateConflict = async () => {
+        const venue = venueInput.value;
+        const date = dateInput.value;
+        const start = startInput.value;
+        const end = endInput.value;
+
+        if (venue && date && start && end) {
+            const formData = new FormData();
+            formData.append("venue", venue);
+            formData.append("date", date);
+            formData.append("start", start);
+            formData.append("end", end);
+
+            const res = await fetch("check_time_conflict.php", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await res.text();
+            if (result === "conflict") {
+                alert(`⚠ Time conflict detected in ${venue} on ${date} from ${start} to ${end}. Please choose another time.`);
+                startInput.value = "";
+                endInput.value = "";
+            }
+        }
+    };
+
+    venueInput.addEventListener("change", validateConflict);
+    dateInput.addEventListener("change", validateConflict);
+    startInput.addEventListener("change", validateConflict);
+    endInput.addEventListener("change", validateConflict);
+}
 document.getElementById("sendEmailsBtn").addEventListener("click", function () {
     if (confirm("Send attendance emails to students?")) {
-        fetch("sendAttendanceEmails.php", {
-            method: "POST"
+        const attendanceData = [];
+
+        document.querySelectorAll("#studentTableContainer tr").forEach((row, index) => {
+            if (index === 0) return; // skip header
+            const studentID = row.cells[0].innerText.trim();
+            const course = row.cells[2].innerText.trim();
+            const unit = row.cells[3].innerText.trim();
+            const attendanceStatus = row.cells[5].innerText.trim();
+
+            if (studentID && course && unit && attendanceStatus) {
+                attendanceData.push({ studentID, course, unit, attendanceStatus });
+            }
+        });
+
+        if (attendanceData.length === 0) {
+            alert("No attendance data found to send.");
+            return;
+        }
+
+        fetch("resources/pages/lecture/sendAttendanceEmails.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(attendanceData)
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert(`Emails sent.\nSent: ${data.sent}\nFailed: ${data.failed}`);
-            } else {
-                alert("Failed to send emails: " + data.error);
+        .then(response => response.text())
+        .then(text => {
+            try {
+                const data = JSON.parse(text);
+                if (data.status === "success") {
+                    alert(`✅ Emails sent.\nSent: ${data.sent}\nFailed: ${data.failed.length}`);
+                    if (data.failed.length > 0) {
+                        console.warn("Failed emails:", data.failed);
+                    }
+                } else {
+                    alert("❌ Failed to send emails: " + (data.message || "Unknown error"));
+                }
+            } catch (error) {
+                console.error("Invalid JSON response. Server returned:\n", text);
+                alert("Unexpected server response. Check console for details.");
             }
         })
         .catch(error => {
-            alert("Error sending emails: " + error);
+            console.error("Fetch error:", error);
+            alert("Network error occurred while sending emails.");
         });
     }
 });
