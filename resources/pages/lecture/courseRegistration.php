@@ -59,12 +59,13 @@
                 $venueId = $venueIdStmt->fetchColumn();
 
                 if ($lecturerId && $venueId) {
-                    $scheduleStmt = $pdo->prepare("INSERT INTO tblschedule (unitCode, venueId, dayOfWeek, startTime, endTime, lecturerId) 
-                                                VALUES (:unitCode, :venueId, :dayOfWeek, :startTime, :endTime, :lecturerId)");
+                    $scheduleStmt = $pdo->prepare("INSERT INTO tblschedule (unitCode, venueId, dayOfWeek, date, startTime, endTime, lecturerId) 
+                                                VALUES (:unitCode, :venueId, :dayOfWeek, :date, :startTime, :endTime, :lecturerId)");
                     $scheduleStmt->execute([
                         ':unitCode'   => $course_code,
                         ':venueId'    => $venueId,
                         ':dayOfWeek'  => $dayOfWeek,
+                        ':date'       => $dates[$i],
                         ':startTime'  => $startTimes[$i],
                         ':endTime'    => $endTimes[$i],
                         ':lecturerId' => $lecturerId

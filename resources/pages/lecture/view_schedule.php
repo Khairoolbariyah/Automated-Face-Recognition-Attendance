@@ -86,26 +86,46 @@ document.addEventListener('DOMContentLoaded', function () {
                 $eventColor = $unitColors[$unitCode];
 
                 $title = $unitCode . " - " . $row['unitName'] . " (" . $row['firstName'] . " " . $row['lastName'] . ") @ " . $row['venueName'];
-                $day = ucfirst(strtolower(trim($row['dayOfWeek'])));
-                $dayIndex = $dayMap[$day] ?? null;
-                if ($dayIndex !== null) {
-                    echo "{\n" .
-                         "  id: '" . $row["Id"] . "',\n" .
-                         "  title: '" . addslashes($title) . "',\n" .
-                         "  daysOfWeek: [" . $dayIndex . "],\n" .
-                         "  startTime: '" . $row['startTime'] . "',\n" .
-                         "  endTime: '" . $row['endTime'] . "',\n" .
-                         "  backgroundColor: '" . $eventColor . "',\n" .
-                         "  borderColor: '" . $eventColor . "',\n" .
-                         "  display: 'block'\n" .
-                         "},\n";
-                }
+                $start = $row['date'] . 'T' . $row['startTime'];
+$end = $row['date'] . 'T' . $row['endTime'];
+
+echo "{\n" .
+     "  id: '" . $row["Id"] . "',\n" .
+     "  title: '" . addslashes($title) . "',\n" .
+     "  start: '" . $start . "',\n" .
+     "  end: '" . $end . "',\n" .
+     "  backgroundColor: '" . $eventColor . "',\n" .
+     "  borderColor: '" . $eventColor . "',\n" .
+     "  display: 'block'\n" .
+     "},\n";
+
             }
             ?>
-        ]
+        ],
+        eventClick: function(info) {
+            const eventId = info.event.id;
+            const confirmDelete = confirm("Do you want to delete this schedule?");
+            if (confirmDelete) {
+                fetch('resources/pages/lecture/delete_schedule.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `id=${eventId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        info.event.remove();
+                        alert("Schedule deleted successfully.");
+                    } else {
+                        alert("Failed to delete schedule.");
+                    }
+                })
+                .catch(() => alert("Error communicating with server."));
+            }
+        }
     });
     calendar.render();
 });
 </script>
 </body>
-</html>
+</html> 
