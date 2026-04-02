@@ -13,7 +13,7 @@
         }
 
         body {
-            background: linear-gradient(135deg, #ffffff, #667eea);
+            background: linear-gradient(135deg, #0f0d0d, #667eea);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -21,32 +21,35 @@
         }
 
         .container {
-            background-color: #fff;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            width: 100%;
-            max-width: 480px;
+            background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .system-title {
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: bold;
-            margin-bottom: 10px;
-            color: #2c3e50;
+           margin-bottom: 0.7rem;
+            color: #0f0d0d;
         }
 
         .form-title {
-            font-size: 1.8rem;
+            font-size: 1.5rem;
             font-weight: 700;
-            color: #34495e;
-            margin: 10px 0 20px 0;
+            color: #0f0d0d;
+            text-align: center;
+            margin-bottom: 0.7rem;
         }
 
         .role-selection-info {
             font-size: 1rem;
-            color: #666;
+            color: #ffffff;
+            text-align: center;
             margin-bottom: 25px;
         }
 
@@ -84,11 +87,13 @@
 
         .signup-link {
             font-size: 0.95rem;
-            color: #333;
+            color: #0f0d0d;
+            text-align: center;
+            font-weight: bolder;
         }
 
         .signup-link a {
-            color: #6c63ff;
+            color: #ffffff;
             text-decoration: none;
             font-weight: 600;
         }
@@ -96,13 +101,15 @@
         .signup-link a:hover {
             text-decoration: underline;
         }
+
+        
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2 class="system-title">SMART ATTENDANCE SYSTEM</h2>
-    <h1 class="form-title">Sign Up</h1>
+    <h2 class="system-title">SMART ATTENDANCE SYSTEM SIGN UP</h2>
+    <h1 class="form-title"></h1>
     <p class="role-selection-info">Who are you signing up as today?</p>
 
     <div class="signup-selection">

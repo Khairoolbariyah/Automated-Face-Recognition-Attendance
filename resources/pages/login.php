@@ -85,7 +85,7 @@ function display_error($error, $is_main = false)
     <div class="login-wrapper">
     <div class="glass-card">
         <div class="login-header">
-            <img src="resources/images/logo/attnlg.png" alt="Logo" />
+            <img src="resources/images/logo/attnlg2.jpeg" alt="Logo" />
             <h1>Smart Attendance</h1>
             <p class="tagline">Secure Portal Login</p>
         </div>

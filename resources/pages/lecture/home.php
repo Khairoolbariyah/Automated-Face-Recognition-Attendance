@@ -1,6 +1,7 @@
 <?php
 
 
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $attendanceData = json_decode(file_get_contents("php://input"), true);
     if ($attendanceData) {

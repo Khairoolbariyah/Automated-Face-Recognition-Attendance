@@ -94,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       display: flex;
       justify-content: center;
       align-items: center;
-      background: linear-gradient(135deg, #ffffff, #667eea);
+      background: linear-gradient(135deg, #0f0d0d, #667eea);
       padding: 1rem;
     }
 
@@ -107,37 +107,77 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       color: #111827;
       border: 1px solid rgba(255, 255, 255, 0.2);
       width: 100%;
-      max-width: 500px;
+      max-width: 600px;
     }
 
     h2 {
       text-align: center;
       font-size: 1.75rem;
-      font-weight: 600;
+      font-weight: bolder;
       margin-bottom: 1.5rem;
-      color: #111827;
+      color: #ffffff;
     }
 
-    input,
+    .form-pair {
+      display: flex;
+      gap: 0.7rem;
+    }
+
+    .input-group {
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      padding: 10px 36px 10px 12px;
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: 0.3s;
+      position: relative;
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .input-group i {
+      color: #111827;
+      margin-right: 10  px;
+    }
+
+    .input-group input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.95rem;
+      flex: 1;
+      color: #e5e7eb;
+    }
+
+    .input-group input::placeholder {
+      color: #e5e7eb;
+    }
+
+    .input-group.password i:last-child {
+      margin-left: auto;
+      cursor: pointer;
+    }
+
     select {
       width: 100%;
       padding: 12px 14px;
-      margin-top: 14px;
+      margin-bottom: 1rem;
       border: 1px solid #d1d5db;
       border-radius: 10px;
       font-size: 15px;
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.2);
+      color:rgb(0, 2, 6);
       transition: 0.3s;
-      color: #111827;
+      font-weight: bolder;
     }
 
-    input:focus,
     select:focus {
-      border-color: #6366f1;
+      border-color: #667eea;
       background: #fff;
       outline: none;
     }
-
     .btn-submit {
       width: 100%;
       margin-top: 25px;
@@ -222,18 +262,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       text-align: center;
       font-size: 14px;
       color: #111827;
+      font-weight: bolder;
     }
 
     .back-to-login a {
-      color: #4f46e5;
+      color: #ffffff;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: bolder;
       transition: color 0.3s ease;
     }
 
     .back-to-login a:hover {
       color: #4338ca;
     }
+    .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 38px;
+            cursor: pointer;
+            color: #6b7280;
+        }
   </style>
 </head>
 <body>
@@ -247,12 +295,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <form method="POST" id="signupForm">
       <h2>Create Your Account</h2>
 
-      <input type="text" name="firstName" placeholder="First Name" required>
-      <input type="text" name="lastName" placeholder="Last Name" required>
+      <div class="form-pair">
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" name="firstName" placeholder="First Name" required>
+      </div>
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" name="lastName" placeholder="Last Name" required>
+      </div>
+    </div>
+
+    <div class="form-pair">
+      <div class="input-group">
+      <i class="fas fa-envelope"></i>
       <input type="email" name="email" placeholder="Email Address" required>
-      <input type="password" name="password" placeholder="Create Password" required>
+    </div>
+
+    <div class="input-group password">
+      <i class="fas fa-lock"></i>
+      <input type="password" name="password" id="passwordField" placeholder="Create Password" required>
+      <i class="fas fa-eye" id="togglePassword" onclick="togglePassword()"></i>
+    </div>
+    </div>
+    
+      <div class="input-group">
+      <i class="fas fa-id-card"></i>
       <input type="text" name="registrationNumber" id="registrationNumber" placeholder="Registration Number" required>
-      <p id="error" class="error-text">Invalid characters in registration number.</p>
+    </div>
+    <p id="error" class="error-text">Invalid characters in registration number.</p>
 
       <select required name="faculty">
         <option value="" selected>Select Faculty</option>

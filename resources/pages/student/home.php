@@ -3,125 +3,238 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Redirect if not a student
+require_once __DIR__ . '/../../../database/database_connection.php';
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'student') {
     header('Location: index.php');
     exit();
 }
 
-$studentName = $_SESSION['name'] ?? "John Smith";
-$studentUsername = strtolower(str_replace(" ", "", $studentName));
-$initials = implode('', array_map(fn($n) => $n[0], explode(" ", $studentName)));
+$studentID = $_SESSION['user']['id'];
+$studentName = $_SESSION['user']['name'] ?? "Student";
 
-// Determine active page from routing
-$activePage = $_GET['request_site'] ?? 'home';
+// Fetch student info
+$stmt = $pdo->prepare("SELECT email, phoneNo, profileImage FROM tblstudents WHERE Id = ?");
+$stmt->execute([$studentID]);
+$student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+$profileFolder = '/IDP-AUTOMATED-ATTENDANCE/resources/uploads/profile/';
+$defaultProfileImage = '/IDP-AUTOMATED-ATTENDANCE/resources/images/user2.png';
+$profileImagePath = $student['profileImage'] ?? '';
+$profileImage = !empty($profileImagePath) && file_exists($_SERVER['DOCUMENT_ROOT'] . $profileFolder . $profileImagePath)
+    ? $profileFolder . $profileImagePath
+    : $defaultProfileImage;
+
+// Fetch registered units
+$query = "
+    SELECT u.unitCode, u.name AS unitName, su.date_registered, cr.session_name
+    FROM student_units su
+    JOIN tblunit u ON su.unit_code = u.unitCode
+    LEFT JOIN tblcourseregistration cr ON u.unitCode = cr.unit_code
+    WHERE su.student_id = ?
+    GROUP BY u.unitCode, u.name, su.date_registered, cr.session_name
+    ORDER BY u.unitCode
+";
+$stmt = $pdo->prepare($query);
+$stmt->execute([$studentID]);
+$units = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="resources/images/logo/attnlg.png" rel="icon">
     <title>Student Dashboard</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="resources/assets/css/styles.css">
+    <script defer src="resources/assets/javascript/face_logics/face-api.min.js"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css" rel="stylesheet">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            min-height: 100vh;
+
+        .welcome-card-grid {
+            background: rgba(80, 115, 251, 0.1); backdrop-filter: blur(8px);
+            border-radius: 12px; padding: 40px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+            border-left: 6px solid #5073fb;
+            margin-top: 42px; display: flex;
+            justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 20px;
         }
-        .content-wrapper {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
+
+        .stat-card {
+            background: white; padding: 20px 24px;
+            border-radius: 10px;
+            box-shadow: 0 6px 12px #5073fb;
+            text-align: center; min-width: 120px;
         }
-        .main-content {
-            flex: 1;
-            background-color: #f9fafb;
-            overflow-y: auto;
+
+        .stat-card h3 {
+        margin: 0;
+        font-size: 24px;
+        color: #5073fb;
         }
+
+        .stat-card p {
+        margin: 5px 0 0;
+        font-size: 14px;
+        color: #333;
+        }
+
+        .unit-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px; margin-top: 40px;
+        }
+
+        .unit-card {
+            backdrop-filter: blur(8px);
+            border-radius: 12px; padding: 30px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #5073fb;
+            transition: transform 0.2s ease;
+        }
+
+        .unit-card:hover { transform: translateY(-4px); }
+
+        .modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex; justify-content: center;
+            align-items: center; z-index: 9999;
+        }
+
+        .modal-content {
+            background: white; padding: 20px;
+            border-radius: 10px; width: 400px;
+            position: relative;
+        }
+
+        .modal-content .close {
+            position: absolute; right: 15px;
+            top: 10px; font-size: 20px;
+            cursor: pointer;
+        }
+
+        .modal-content input[type="text"],
+        .modal-content input[type="password"],
+        .modal-content input[type="file"] {
+            width: 100%; padding: 8px; margin-bottom: 12px;
+        }
+
+        .modal-content button {
+            padding: 10px 20px; background-color: #5073fb;
+            color: white; border: none;
+            border-radius: 5px; cursor: pointer;
+        }
+
     </style>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const pastelColors = [
+            "rgba(255, 179, 186, 0.4)", "rgba(255, 223, 186, 0.4)",
+            "rgba(255, 255, 186, 0.4)", "rgba(186, 255, 201, 0.4)",
+            "rgba(186, 225, 255, 0.4)", "rgba(218, 186, 255, 0.4)"
+        ];
+        const unitCards = document.querySelectorAll('.unit-card');
+        unitCards.forEach(card => {
+            const color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+            card.style.background = color;
+        });
+    });
+    </script>
+
 </head>
+
+
 <body>
-    <!-- Sidebar -->
-    <aside class="w-64 border-r border-gray-200 bg-white">
-        <div class="px-6 py-6 border-b border-gray-200">
-            <h1 class="text-xl font-bold text-gray-900">
-                Student <span class="text-blue-600">Dashboard</span>
-            </h1>
-        </div>
+    <?php include 'resources\pages\student\include\topbar.php'; ?>
 
-        <nav class="flex flex-col justify-between h-[calc(100%-76px)]">
-            <ul class="space-y-1 py-4">
-                <?php
-                $menu = [
-                    'home' => 'Dashboard',
-                    'schedule' => 'View Schedule',
-                    'registration' => 'Subject Registration',
-                    'settings' => 'Settings'
-                ];
-                foreach ($menu as $key => $label): ?>
-                    <li>
-                        <a href="index.php?request_site=<?= $key ?>" class="flex items-center space-x-2 w-full px-6 py-3 text-left <?= $activePage === $key ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:bg-gray-100' ?>">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h18M9 6h6M9 18h6" />
-                            </svg>
-                            <span><?= $label ?></span>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-
-            <ul class="border-t border-gray-200 py-4">
-                <li>
-                    <a href="index.php?request_site=logout" class="flex items-center space-x-2 w-full px-6 py-3 text-left text-gray-700 hover:bg-gray-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                        <span>Logout</span>
-                    </a>
-                </li>
-            </ul>
-        </nav>
-    </aside>
-
-    <!-- Main Section -->
-    <div class="content-wrapper">
-        <!-- Header -->
-        <header class="bg-white shadow-sm px-6 py-4 flex items-center justify-between">
-            <div class="flex-1">
-                <div class="relative max-w-md">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
+<section class="main">
+<?php include 'resources\pages\student\include\sidebar.php'; ?>
+<div class="main--content">
+            <div class="welcome-card-grid">
+                <div style="flex: 1;">
+                    <h2>Hello, <?= htmlspecialchars($studentName); ?>!</h2>
+                    <p>Welcome back! Hope you’re having a productive day.</p>
+                </div>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div class="stat-card">
+                        <h3><?= count($units) ?></h3>
+                        <p>Registered Courses</p>
                     </div>
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm"
-                    />
+                    <div class="stat-card">
+                        <h3><?= date('j M Y') ?></h3>
+                        <p>Today’s Date</p>
+                    </div>
                 </div>
             </div>
 
-            <div class="flex items-center space-x-4">
-                <span class="text-blue-600">@<?= $studentUsername; ?></span>
-                <div class="bg-blue-600 text-white font-medium flex h-10 w-10 rounded-full items-center justify-center">
-                    <?= $initials; ?>
+            <?php if (count($units) > 0): ?>
+                <h3 style="margin-top: 40px;">Your Registered Courses:</h3>
+                <div class="unit-cards">
+                    <?php foreach ($units as $unit): ?>
+                        <div class="unit-card">
+                            <h4><?= htmlspecialchars($unit['unitCode']) ?> - <?= htmlspecialchars($unit['unitName']) ?></h4>
+                            <p><strong>Session:</strong> <?= htmlspecialchars($unit['session_name'] ?? '-') ?></p>
+                            <p><strong>Registered:</strong> <?= htmlspecialchars($unit['date_registered']) ?></p>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-            </div>
-        </header>
+            <?php else: ?>
+                <p style="margin-top: 30px;">You have not registered for any courses yet.</p>
+            <?php endif; ?>
+        </div>
+    </section>
 
-        <!-- Main content is handled by index.php's require system -->
-        <main class="main-content px-6 py-4">
-            <h2 class="text-2xl font-semibold text-gray-800">Welcome back, <?= htmlspecialchars($studentName); ?>!</h2>
-            <p class="text-gray-600 mt-2">Use the sidebar to navigate through your dashboard.</p>
-        </main>
+    <!-- Modal -->
+<div id="studentProfileModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeStudentProfileModal()">&times;</span>
+        <h3>Update Profile</h3>
+        <form id="studentUpdateProfileForm" enctype="multipart/form-data">
+            <label>Email</label>
+            <input type="text" name="email" value="<?= htmlspecialchars($student['email'] ?? '') ?>" disabled>
+
+            <label>Phone No</label>
+            <input type="text" name="phoneNo" required value="<?= htmlspecialchars($student['phoneNo'] ?? '') ?>">
+
+            <label>Old Password</label>
+            <input type="password" name="old_password" placeholder="Enter old password">
+
+            <label>New Password</label>
+            <input type="password" name="new_password" placeholder="Enter new password">
+
+            <label>Confirm New Password</label>
+            <input type="password" name="confirm_password" placeholder="Confirm new password">
+
+            <label>Profile Picture</label>
+            <input type="file" name="profileImage" accept="image/*">
+
+            <button type="submit">Update</button>
+        </form>
     </div>
+</div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const pastelColors = [
+                "rgba(255, 179, 186, 0.4)", "rgba(255, 223, 186, 0.4)",
+                "rgba(255, 255, 186, 0.4)", "rgba(186, 255, 201, 0.4)",
+                "rgba(186, 225, 255, 0.4)", "rgba(218, 186, 255, 0.4)"
+            ];
+            const unitCards = document.querySelectorAll('.unit-card');
+            unitCards.forEach(card => {
+                const color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                card.style.background = color;
+            });
+        });
+        
+    </script>
 </body>
 </html>

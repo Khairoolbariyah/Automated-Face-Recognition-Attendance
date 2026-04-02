@@ -29,7 +29,7 @@ $profileImage = (!empty($profileImageName) && file_exists($fullPath))
 <section class="header">
     <div class="logo">
         <i class="ri-menu-line icon icon-0 menu"></i>
-        <h2>i-FACE Attendance</span></h2>
+        <h2> <span>Visi Face</span></h2>
     </div>
     <div class="search--notification--profile">
         <div id="searchInput" class="search">

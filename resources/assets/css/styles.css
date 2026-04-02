@@ -12,11 +12,12 @@ body {
 }
 
 .header {
+    background: linear-gradient(135deg, #0f0d0d, #667eea);
     height: 60px;
     width: 100%;
     display: flex;
     align-items: center;
-    border-bottom: 2px solid #f1f1f1;
+    border-bottom: 2px solid #0f0d0d;
 }
 
 .logo {
@@ -24,10 +25,11 @@ body {
     align-items: center;
     width: 300px;
     padding-left: 40px;
+    color:#ffffff
 }
 
 .logo span {
-    color: #5073fb;
+    color: #667eea;
 }
 
 .search--notification--profile {
@@ -93,7 +95,7 @@ body {
 }
 
 .lock {
-    color: #5073fb;
+    color: #ffffff;
     background-color: rgba(80, 115, 251, .2);
 }
 
@@ -151,12 +153,12 @@ canvas {
     left: 0;
     height: 100%;
     width: 300px;
-    background-color: #fff;
+    background: linear-gradient(135deg, #0f0d0d, #667eea);
     padding: 30px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border-right: 2px solid #f1f1f1;
+    border-right: 2px solid #0f0d0d;
     transition: .3s;
 }
 
@@ -183,7 +185,7 @@ a {
     align-items: center;
     margin-bottom: 10px;
     font-size: 1.1rem;
-    color: #000;
+    color: #ffffff;
     padding: 10px;
     border-radius: 10px;
 }
@@ -213,7 +215,7 @@ a {
 }
 
 .icon-1 {
-    color: blue;
+    color: rgb(252, 252, 253);
     font-weight:bold;
 }
 
@@ -238,6 +240,7 @@ thead{
     width: calc(100% - 300px);
     padding: 0 40px;
     transition: .3s;
+    
 }
 
 .main--content.active {
@@ -344,6 +347,38 @@ padding-bottom:5px;
 
 .card-1 .card--icon--lg {
     color: rgba(80, 115, 251, .4);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 1rem;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+table th,
+table td {
+    border: 1px solid #ccc;
+    padding: 12px 15px;
+    text-align: left;
+}
+
+table th {
+    background-color: #2e4f2d;
+    color: white;
+    font-weight: 600;
+}
+
+table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+table tr:hover {
+    background-color: #eef1ff;
+    transition: 0.3s ease;
 }
 
 
@@ -702,7 +737,11 @@ button:hover{
       display: none;
     }
   }
-  .modal {
+  
+   
+ 
+  
+ .modal {
     display: none;
     position: fixed;
     z-index: 1000;
@@ -755,6 +794,3 @@ button:hover{
 .close:hover {
     color: red;
 }
-
-   
- 

@@ -49,13 +49,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             display: flex;
             flex-direction: column;
             align-items: center;
-            background: linear-gradient(135deg, #ffffff, #667eea);
+            background: linear-gradient(135deg, #0f0d0d, #667eea);
             padding: 2rem;
         }
         .system-title {
             font-size: 26px;
             font-weight: 800;
-            color: #0f172a;
+            color: #FFFFFF;
             margin-bottom: 20px;
             text-align: center;
         }
@@ -67,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             border-radius: 20px;
             backdrop-filter: blur(14px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            color: #111827;
+            color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
         h2 {
@@ -75,6 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             font-size: 1.8rem;
             font-weight: 700;
             margin-bottom: 1.5rem;
+            color: #0f0d0d;
         }
         .form-pair {
             display: flex;
@@ -124,11 +125,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             background-color: #3730a3;
         }
         .signup-link {
-            text-align: center;
-            margin-top: 1rem;
-        }
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #111827; /* Make the text black */
+    font-weight: bolder;
+}
+.signup-link a:hover {
+    color: #4338ca;
+    text-decoration: underline;
+}
+
         .signup-link a {
-            color: #4f46e5;
+            color: #ffffff;
             font-weight: 600;
             text-decoration: none;
         }
@@ -151,10 +160,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 </head>
 <body>
 
-<div class="system-title">SMART ATTENDANCE SYSTEM</div>
+<div class="system-title"></div>
 
 <div class="signup-container">
-    <h2>Lecturer Sign Up</h2>
+    <h2>LECTURER SIGN UP</h2>
 
     <?php if (!empty($message)): ?>
         <p class="<?= strpos($message, 'successfully') !== false ? 'success-message' : 'error-message' ?>">

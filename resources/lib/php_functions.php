@@ -151,3 +151,62 @@ function js_asset($links = [])
 }
 
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+function sendAttendanceNotification($studentID, $status, $unitCode, $date) {
+    global $pdo;
+
+    // Get student + unit name
+    $stmt = $pdo->prepare("
+        SELECT s.email, s.firstName, s.lastName, u.name AS unitName
+        FROM tblstudents s
+        CROSS JOIN tblunit u
+        WHERE s.registrationNumber = :reg AND u.unitCode = :unitCode
+    ");
+    $stmt->execute([
+        'reg' => $studentID,
+        'unitCode' => $unitCode
+    ]);
+    $student = $stmt->fetch();
+
+    if (!$student) return false;
+
+    $email = $student['email'];
+    $name = $student['firstName'] . ' ' . $student['lastName'];
+    $unitName = $student['unitName'];  // e.g. "Data Structures"
+    $statusText = ucfirst($status);   // Present → Present
+    $color = ($status === 'present') ? 'green' : 'red';
+
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com';
+        $mail->SMTPAuth   = true;
+        $mail->Username   = 's221021303@studentmail.unimap.edu.my';
+        $mail->Password   = 'rmhp gsku kuav cdrq';  // ⚠️ Should move this to env config
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+        $mail->Port       = 465;
+
+        $mail->setFrom('s221021303@studentmail.unimap.edu.my', 'Smart Attendance System');
+        $mail->addAddress($email, $name);
+
+        $mail->isHTML(true);
+        $mail->Subject = "Attendance Notification for $unitName";
+        $mail->Body = "
+            <p>Hi <strong>$name</strong>,</p>
+            <p>This is to inform you that on <strong>$date</strong>, your attendance for the unit <strong>$unitName</strong> ($unitCode) was marked as:</p>
+            <p style='color:$color; font-size: 18px;'><strong>$statusText</strong></p>
+            <p>If this is incorrect, please contact your lecturer.</p>
+            <br>
+            <p>Regards,<br>Smart Attendance System</p>
+        ";
+
+        $mail->send();
+        return true;
+    } catch (Exception $e) {
+        error_log("Mailer Error (StudentID: $studentID): {$mail->ErrorInfo}");
+        return false;
+    }
+}

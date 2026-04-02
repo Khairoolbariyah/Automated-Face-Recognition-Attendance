@@ -40,12 +40,6 @@
 
     <ul class="sidebar--bottom-items">
         <li>
-            <a href="#" data-static="true">
-                <span class="icon icon-2"><i class="ri-settings-3-line"></i></span>
-                <span class="sidebar--item">Settings</span>
-            </a>
-        </li>
-        <li>
             <a href="?request_site=logout">
                 <span class="icon icon-2"><i class="ri-logout-box-r-line"></i></span>
                 <span class="sidebar--item">Logout</span>

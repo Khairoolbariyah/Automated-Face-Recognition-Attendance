@@ -25,12 +25,7 @@
                 <span class="sidebar--item">Students</span>
             </a>
         </li>
-        <li>
-            <a href="download-record">
-                <span class="icon icon-1"><i class="ri-user-line"></i></span>
-                <span class="sidebar--item">Download Attendance</span>
-            </a>
-        </li>
+        
         <li>
         <a href="index.php?request_site=view_schedule">
                 <span class="icon icon-1"><i class="ri-calendar-line"></i></span>
@@ -40,12 +35,7 @@
 
     </ul>
     <ul class="sidebar--bottom-items">
-        <li>
-            <a href="#">
-                <span class="icon icon-2"><i class="ri-settings-3-line"></i></span>
-                <span class="sidebar--item">Settings</span>
-            </a>
-        </li>
+        
         <li>
             <a href="logout">
                 <span class="icon icon-2"><i class="ri-logout-box-r-line"></i></span>

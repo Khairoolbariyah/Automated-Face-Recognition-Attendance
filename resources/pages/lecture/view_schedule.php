@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
             $stmt->execute(['lecturerId' => $lecturerId]);
             $scheduleData = $stmt->fetchAll();
 
-            foreach ($scheduleData as $row) {//add
+            foreach ($scheduleData as $row) {
                 $unitCode = $row['unitCode'];
                 if (!isset($unitColors[$unitCode])) {
                     $unitColors[$unitCode] = $colors[$colorIndex % count($colors)];

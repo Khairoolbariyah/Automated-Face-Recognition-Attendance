@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . "/../../../database/database_connection.php";
 
@@ -8,7 +9,9 @@ if (!$courseId) {
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT unitCode, name FROM tblunit WHERE courseID = ?");
+//$stmt = $pdo->prepare("SELECT DISTINCT unit_code, unit_name FROM tblcourseregistration WHERE course_id = ?");
+$stmt = $pdo->prepare("SELECT DISTINCT unitCode as unit_code, name as unit_name FROM tblunit WHERE courseID = ?");
+
 $stmt->execute([$courseId]);
 $units = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

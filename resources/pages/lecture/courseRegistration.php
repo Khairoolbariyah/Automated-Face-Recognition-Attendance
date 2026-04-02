@@ -20,7 +20,7 @@
             $startTimes = $_POST['start_time'];
             $endTimes = $_POST['end_time'];
 
-            $unitExists = $pdo->prepare("SELECT 1 FROM tblunit WHERE unitCode = ?");//add
+            $unitExists = $pdo->prepare("SELECT 1 FROM tblunit WHERE unitCode = ?");
             $unitExists->execute([$course_code]);
             if ($unitExists->rowCount() === 0) {
                 $insertUnit = $pdo->prepare("INSERT INTO tblunit (name, unitCode, courseID, dateCreated) VALUES (?, ?, ?, ?)");

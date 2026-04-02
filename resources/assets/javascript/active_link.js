@@ -17,9 +17,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 });
-document.getElementById('date').addEventListener('change', function () {
+/*document.getElementById('date').addEventListener('change', function () {
         const selected = this.value;
         const url = new URL(window.location.href);
         url.searchParams.set('range', selected);
         window.location.href = url;
-    });
+    });*/
