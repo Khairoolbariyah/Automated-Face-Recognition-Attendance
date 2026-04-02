@@ -4,6 +4,12 @@ A robust system designed to authenticate individuals and record attendance using
 
 
 ---
+# Face Recognition Attendance System (IDP Project)
+
+A customized facial recognition attendance system developed as part of the **Integrated Design Project (IDP)** at **Universiti Malaysia Perlis (UniMAP)**. 
+
+This project is a heavily modified and enhanced version of the original framework by Francis Njenga, specifically optimized for our university's requirements.
+
 
 ## **📋 Features**
 
@@ -12,6 +18,20 @@ A robust system designed to authenticate individuals and record attendance using
 - Capture and store multiple images for accurate identification.
 
 - Good for college project
+
+---
+
+## 👥 The Team (UniMAP)
+* **Khairool Bariyah** - Authentication and Security Developer
+* **Nur Aiysah** - Student part
+* **Muhammad** - Lecturer part, UX/UI design
+* **Muhammad Fareez** - Administration part
+
+## 🛠 My Specific Contributions
+In this collaborative project, I was responsible for the **Security & User Management** core, which includes:
+* **Login System:** Implementing secure session handling in `login.php`.
+* **Sign-up Logic:** Managing user registration and data validation in 'signup_select.php','student_signup.php' and 'lecturer_signup.php'.
+* **Password Reset:** Developing the account recovery workflow in 'auth' folder.
 
 ## Project Structure
 
@@ -129,13 +149,4 @@ As a lecturer:
 - Other simple features are available for managing the lecture panel.
 
 📜 License
-This project is licensed under the MIT License.
-
-📧 Support
-For any issues or inquiries, feel free to reach out via email: [Francis Njenga](mailto:rajeynj@gmail.com).
-
-### Visit My Website
-
-https://www.frankcodes.tech
-
-You can send donations to my PayPal account: rajeynjenga@gmail.com
+This project is licensed under the MIT License
